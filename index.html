@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BusQ Bom Preço</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e40af">
+<style>
+  :root {
+    --azul: #1d4ed8; --azul-escuro: #1e3a8a; --azul-claro: #eff6ff; --azul-borda: #bfdbfe;
+    --verde: #16a34a; --verde-claro: #f0fdf4; --fundo: #f1f5f9; --texto: #0f172a;
+    --cinza: #64748b; --borda: #e2e8f0; --raio: 18px;
+    --sombra: 0 1px 2px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.06);
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; margin: 0; padding: 0 16px 32px; background: var(--fundo); color: var(--texto); -webkit-font-smoothing: antialiased; }
+
+  .topo { position: sticky; top: 0; z-index: 5; margin: 0 -16px 16px; padding: 16px; background: linear-gradient(135deg, var(--azul-escuro), var(--azul)); color: #fff; box-shadow: 0 6px 20px rgba(30,58,138,.25); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; font-weight: 800; letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; }
+  h1::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.25); }
+  .botoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  button { font: inherit; font-size: 14px; font-weight: 600; padding: 9px 14px; border: 0; border-radius: 12px; background: var(--azul); color: #fff; cursor: pointer; transition: transform .12s ease, background .15s ease, box-shadow .15s ease; }
+  button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29,78,216,.25); }
+  button:active { transform: translateY(0); }
+  button:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; transform: none; }
+  button.secundario { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  button.secundario:hover { background: rgba(255,255,255,.26); box-shadow: none; }
+  button.cinza { background: #475569; }
+  button.excluir { background: #ef4444; padding: 7px 12px; font-size: 13px; }
+  button.editar { background: #475569; padding: 7px 12px; font-size: 13px; }
+
+  .abas { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin-bottom: 8px; scrollbar-width: none; }
+  .abas::-webkit-scrollbar { display: none; }
+  .aba { background: #fff; color: #334155; white-space: nowrap; border: 1px solid var(--borda); box-shadow: var(--sombra); padding: 9px 16px; border-radius: 999px; }
+  .aba:hover { background: var(--azul-claro); box-shadow: var(--sombra); }
+  .aba.ativa { background: var(--azul); color: #fff; border-color: var(--azul); box-shadow: 0 4px 12px rgba(29,78,216,.3); }
+
+  .card-busca { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 6px; margin-bottom: 16px; box-shadow: var(--sombra); }
+  input, select { font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 12px; width: 100%; background: #fff; color: var(--texto); transition: border-color .15s ease, box-shadow .15s ease; }
+  input:focus, select:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 4px rgba(29,78,216,.15); }
+  .busca { border: 0; background: transparent; font-size: 17px; padding: 12px 14px; }
+  .busca:focus { box-shadow: none; }
+  select { font-size: 14px; padding: 8px 10px; width: auto; }
+
+  .selo { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; }
+  .selo.ativo { background: #bbf7d0; color: #14532d; }
+  .selo.offline { background: #fde68a; color: #78350f; }
+
+  .painel { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px; margin-bottom: 16px; box-shadow: var(--sombra); }
+  .painel strong { font-size: 16px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+  .oculto { display: none !important; }
+  .muted { color: var(--cinza); font-size: 13px; margin-top: 8px; }
+  .vazio { text-align: center; color: var(--cinza); padding: 36px 16px; background: #fff; border: 1px dashed #cbd5e1; border-radius: var(--raio); grid-column: 1 / -1; }
+
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 12px; transition: transform .18s ease, box-shadow .18s ease; }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--azul), #38bdf8); }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,.1); }
+  .nome { font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -.2px; text-transform: uppercase; }
+  .info { font-size: 12px; color: var(--cinza); display: flex; flex-wrap: wrap; gap: 6px; }
+  .info span { background: #f8fafc; border: 1px solid var(--borda); border-radius: 8px; padding: 2px 8px; }
+  .precos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .precos.unico { grid-template-columns: 1fr; }
+  .bloco-preco { border-radius: 14px; padding: 12px; min-width: 0; overflow: hidden; }
+  .bloco-preco.verde { background: var(--verde-claro); }
+  .bloco-preco.azul { background: var(--azul-claro); }
+  .rotulo { font-size: 12px; font-weight: 600; color: var(--cinza); text-transform: uppercase; letter-spacing: .4px; }
+  .valor { font-size: 21px; font-weight: 800; letter-spacing: -.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .verde-txt { color: var(--verde); }
+  .azul-txt { color: var(--azul); }
+  .extra { font-size: 12px; color: #475569; background: #f8fafc; border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
+  .btn-calc { background: var(--azul-claro); color: var(--azul); border: 1px solid var(--azul-borda); width: 100%; box-shadow: none; }
+  .btn-calc:hover { background: #dbeafe; box-shadow: none; }
+  .painel-calc { background: var(--azul-claro); border: 1px dashed var(--azul-borda); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .total { font-size: 24px; font-weight: 800; color: var(--azul); }
+  .acoes { display: flex; gap: 8px; }
+
+  /* Importação de planilha */
+  .modal { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .modal-caixa { background: #fff; border-radius: 22px; padding: 20px; width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 12px; max-height: 92vh; box-shadow: 0 20px 50px rgba(15,23,42,.3); }
+  .lista-import { overflow: auto; border: 1px solid var(--borda); border-radius: 14px; max-height: 50vh; }
+  .lista-import table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .lista-import th, .lista-import td { padding: 8px 10px; border-bottom: 1px solid var(--borda); text-align: left; }
+  .lista-import th { position: sticky; top: 0; background: #f8fafc; font-size: 12px; text-transform: uppercase; color: var(--cinza); letter-spacing: .4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--azul-claro); color: var(--azul); border: 1px solid var(--azul-borda); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+  .aviso { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+
+  @media (max-width: 600px) {
+    .topo { margin: 0 -16px 12px; border-radius: 0 0 22px 22px; }
+    h1 { font-size: 20px; }
+    .grade { grid-template-columns: 1fr; gap: 14px; }
+    .valor { font-size: 22px; }
+    .botoes button { padding: 8px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <h1>BusQ Bom Preço</h1>
+  <div class="botoes">
+    <span id="selo" class="selo">Modo consulta</span>
+    <button id="btnImportar" class="secundario oculto" onclick="abrirImportacao()">Importar Planilha</button>
+    <button class="secundario" onclick="carregar()">Atualizar</button>
+    <button id="btnEditor" class="secundario" onclick="alternarEditor()">Editor</button>
+  </div>
+</div>
+
+<div class="abas">
+  <button class="aba ativa" id="aba-produtos" onclick="trocarAba('produtos')">Produtos</button>
+  <button class="aba" id="aba-carnes" onclick="trocarAba('carnes')">Carnes</button>
+  <button class="aba" id="aba-aleatorios" onclick="trocarAba('aleatorios')">Aleatórios</button>
+  <button class="aba" id="aba-bebidas" onclick="trocarAba('bebidas')">Bebidas</button>
+  <button class="aba" id="aba-limpeza" onclick="trocarAba('limpeza')">Limpeza</button>
+  <button class="aba" id="aba-padaria" onclick="trocarAba('padaria')">Padaria</button>
+  <button class="aba" id="aba-verduras" onclick="trocarAba('verduras')">Verduras</button>
+</div>
+
+<div class="card-busca">
+  <input id="busca" class="busca" placeholder="Digite o código ou o nome do produto..." oninput="render()">
+</div>
+
+<!-- Login do editor -->
+<div class="painel oculto" id="areaLogin">
+  <strong>Acesso ao editor</strong>
+  <div class="form-grid">
+    <input id="senhaDigitada" type="password" placeholder="Senha do editor" onkeydown="if(event.key==='Enter') entrar()">
+  </div>
+  <button onclick="entrar()" style="margin-top:10px">Entrar</button>
+  <div class="muted" id="msgLogin"></div>
+</div>
+
+<!-- Cadastro: só aparece para o editor -->
+<div class="painel oculto" id="areaEditor">
+  <strong>Cadastrar / atualizar em <span id="tituloEditor"></span></strong>
+  <div class="form-grid">
+    <input id="codigo" placeholder="Código (ex: 1001)">
+    <input id="nome" placeholder="Nome do produto">
+    <div id="campos-produto" style="display:contents">
+      <input id="precoUn" type="number" step="0.01" placeholder="Preço unidade (R$)">
+      <input class="extra-campo" id="qtdFardo" type="number" step="1" placeholder="Unidades no fardo (opcional)">
+      <input class="extra-campo" id="desconto" type="number" step="0.01" placeholder="Desconto por unidade (R$) (opcional)">
+      <input class="extra-campo" id="pesoUn" type="number" step="0.001" placeholder="Peso da unidade (kg) (opcional)">
+    </div>
+    <div id="campos-carne" style="display:none">
+      <input id="precoKg" type="number" step="0.01" placeholder="Preço do kg (R$)">
+      <input id="pesoPacote" type="number" step="0.001" placeholder="Peso do pacote (kg)">
+      <input id="precoPacote" type="number" step="0.01" placeholder="Preço do pacote (R$)">
+    </div>
+  </div>
+  <button onclick="salvar()" style="margin-top:10px">Salvar produto</button>
+  <div class="muted" id="msg"></div>
+</div>
+
+<div id="grade" class="grade"></div>
+
+<!-- Importação de planilha (somente editor) -->
+<div class="modal oculto" id="modalImport">
+  <div class="modal-caixa">
+    <strong style="font-size:18px">Importar planilha</strong>
+    <div class="muted">Escolha a planilha de alterações de preço exportada do e-Trade (.xlsx). Confira o destino de cada produto antes de confirmar.</div>
+    <input type="file" id="arquivoPlanilha" accept=".xlsx,.xls" onchange="lerPlanilha(this)">
+    <div class="muted" id="statusImport"></div>
+    <div id="resumoImport" class="chips"></div>
+    <div class="lista-import oculto" id="listaImport"></div>
+    <div id="resultadoImport"></div>
+    <div class="botoes" style="justify-content:flex-end">
+      <button class="cinza" onclick="fecharImportacao()">Fechar</button>
+      <button id="btnConfirmarImport" disabled onclick="confirmarImportacao()">Confirmar importação</button>
+    </div>
+  </div>
+</div>
+
+<!-- Leitor da planilha (biblioteca SheetJS) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+  // ====== ENDEREÇO DO SERVIDOR ======
+  const API_URL = "https://script.google.com/macros/s/AKfycbzPukMBPKFCkURzFqkwsm8yoicrx1GSbAAA4g3oT-ReEXLBrtZzYXdpIoJPXOUuin73jA/exec";
+
+  // completo: unidade, fardo, desconto e kg | carne: kg e pacote | simples: só o preço
+  const ABAS = {
+    produtos:   { titulo: "Produtos",   completo: true,  carne: false, simples: false },
+    carnes:     { titulo: "Carnes",     completo: false, carne: true,  simples: false },
+    aleatorios: { titulo: "Aleatórios", completo: true,  carne: false, simples: false },
+    bebidas:    { titulo: "Bebidas",    completo: true,  carne: false, simples: false },
+    limpeza:    { titulo: "Limpeza",    completo: true,  carne: false, simples: false },
+    padaria:    { titulo: "Padaria",    completo: false, carne: false, simples: true  },
+    verduras:   { titulo: "Verduras",   completo: false, carne: false, simples: true  }
+  };
+
+  let abaAtual = "produtos";
+  let produtos = [];
+  let carregado = false;
+  let erroCarga = "";
+  let semInternet = false;
+  let logado = false;
+  let senhaAtual = "";
+  let editandoCodigo = null;
+  let cardAberto = null;
+  const quantidades = {};
+  let importacao = [];
+
+  // ====== CÁLCULOS ======
+  const fmt = v => (v === null || v === undefined || isNaN(v))
+    ? "-"
+    : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  function temFardo(p) { return p.qtdFardo > 0; }
+  function precoFardo(p) {
+    if (!temFardo(p)) return NaN;
+    return Math.round(p.qtdFardo * (p.precoUn - p.desconto) * 100) / 100;
+  }
+  function kgUnidade(p) { return p.pesoUn > 0 ? p.precoUn / p.pesoUn : NaN; }
+  function kgFardo(p) {
+    const kgTotal = p.qtdFardo * p.pesoUn;
+    return kgTotal > 0 ? precoFardo(p) / kgTotal : NaN;
+  }
+  function kgPacote(p) { return p.pesoPacote > 0 ? p.precoPacote / p.pesoPacote : NaN; }
+
+  // ====== CONEXÃO ======
+  async function chamarApi(corpo) {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(corpo)
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.erro || "Erro desconhecido.");
+    return j;
+  }
+
+  function chaveCache(aba) { return "busq_cache_" + aba; }
+
+  // Mostra os dados salvos neste computador primeiro e depois busca a versão mais nova
+  async function carregar() {
+    const alvo = abaAtual;
+    const cache = localStorage.getItem(chaveCache(alvo));
+    if (cache) {
+      produtos = JSON.parse(cache);
+      carregado = true;
+      render();
+    }
+
+    let j;
+    try {
+      const r = await fetch(API_URL + "?aba=" + alvo);
+      j = await r.json();
+    } catch (e) {
+      if (alvo !== abaAtual) return;
+      semInternet = true;
+      carregado = true;
+      if (!cache) {
+        produtos = [];
+        erroCarga = "Sem internet e sem dados salvos neste computador.";
+      }
+      atualizarTela();
+      return;
+    }
+
+    if (alvo !== abaAtual) return;
+    semInternet = false;
+    carregado = true;
+    if (!j.ok) {
+      erroCarga = j.erro;
+      produtos = [];
+    } else {
+      erroCarga = "";
+      produtos = j.dados;
+      localStorage.setItem(chaveCache(alvo), JSON.stringify(j.dados));
+    }
+    atualizarTela();
+  }
+
+  // ====== ABAS ======
+  function trocarAba(a) {
+    abaAtual = a;
+    cardAberto = null;
+    editandoCodigo = null;
+    carregado = false;
+    erroCarga = "";
+    produtos = [];
+    document.getElementById("msg").textContent = "";
+    document.querySelectorAll(".aba").forEach(b => b.classList.remove("ativa"));
+    document.getElementById("aba-" + a).classList.add("ativa");
+    atualizarTela();
+    carregar();
+    focarBusca();
+  }
+
+  // ====== ACESSO ======
+  function alternarEditor() {
+    if (logado) {
+      sair();
+    } else {
+      document.getElementById("areaLogin").classList.toggle("oculto");
+      document.getElementById("senhaDigitada").focus();
+    }
+  }
+
+  async function entrar() {
+    const s = document.getElementById("senhaDigitada").value;
+    const msgLogin = document.getElementById("msgLogin");
+    try {
+      const j = await chamarApi({ acao: "login", senha: s });
+      if (j.valido) {
+        logado = true;
+        senhaAtual = s;
+        document.getElementById("senhaDigitada").value = "";
+        msgLogin.textContent = "";
+        document.getElementById("areaLogin").classList.add("oculto");
+        atualizarTela();
+      } else {
+        msgLogin.textContent = "Senha incorreta.";
+      }
+    } catch (e) {
+      msgLogin.textContent = "Não foi possível entrar. Verifique a internet. (" + e.message + ")";
+    }
+  }
+
+  function sair() {
+    logado = false;
+    senhaAtual = "";
+    editandoCodigo = null;
+    atualizarTela();
+  }
+
+  function atualizarTela() {
+    const selo = document.getElementById("selo");
+    const btn = document.getElementById("btnEditor");
+    const cfg = ABAS[abaAtual];
+    document.getElementById("areaEditor").classList.toggle("oculto", !logado);
+    document.getElementById("btnImportar").classList.toggle("oculto", !logado);
+    document.getElementById("tituloEditor").textContent = cfg.titulo;
+    document.getElementById("campos-produto").style.display = cfg.carne ? "none" : "contents";
+    document.getElementById("campos-carne").style.display = cfg.carne ? "contents" : "none";
+    document.querySelectorAll(".extra-campo").forEach(el => el.style.display = cfg.simples ? "none" : "");
+
+    selo.classList.remove("ativo", "offline");
+    if (semInternet) {
+      selo.textContent = "Sem internet";
+      selo.classList.add("offline");
+    } else if (logado) {
+      selo.textContent = "Modo editor";
+      selo.classList.add("ativo");
+    } else {
+      selo.textContent = "Modo consulta";
+    }
+    btn.textContent = logado ? "Sair do editor" : "Editor";
+    render();
+  }
+
+  // ====== CADASTRO (editor) ======
+  function numeroDe(id) {
+    const v = document.getElementById(id).value;
+    return v === "" ? NaN : parseFloat(v);
+  }
+
+  async function salvar() {
+    if (!logado) return;
+    const msg = document.getElementById("msg");
+    const cfg = ABAS[abaAtual];
+    const codigo = document.getElementById("codigo").value.trim();
+    const nome = document.getElementById("nome").value.trim();
+
+    if (!codigo) { msg.textContent = "Informe o código do produto."; return; }
+    if (!nome) { msg.textContent = "Informe o nome do produto."; return; }
+
+    let dados;
+    if (cfg.carne) {
+      const precoKg = numeroDe("precoKg");
+      const pesoPacote = numeroDe("pesoPacote");
+      const precoPacote = numeroDe("precoPacote");
+      if (isNaN(precoKg)) { msg.textContent = "Informe o preço do kg."; return; }
+      if (isNaN(pesoPacote) || pesoPacote <= 0) { msg.textContent = "Informe o peso do pacote em kg."; return; }
+      if (isNaN(precoPacote)) { msg.textContent = "Informe o preço do pacote."; return; }
+      dados = { codigo, nome, precoKg, pesoPacote, precoPacote };
+    } else {
+      const precoUn = numeroDe("precoUn");
+      const qtdFardo = numeroDe("qtdFardo");
+      const pesoUn = numeroDe("pesoUn");
+      let desconto = numeroDe("desconto");
+      if (isNaN(desconto)) desconto = 0;
+      if (isNaN(precoUn)) { msg.textContent = "Informe o preço da unidade."; return; }
+      if (!isNaN(qtdFardo) && qtdFardo <= 0) { msg.textContent = "Unidades no fardo deve ser maior que zero, ou deixe em branco."; return; }
+      if (!isNaN(pesoUn) && pesoUn <= 0) { msg.textContent = "Peso da unidade deve ser maior que zero, ou deixe em branco."; return; }
+      dados = {
+        codigo, nome, precoUn,
+        qtdFardo: isNaN(qtdFardo) ? null : qtdFardo,
+        desconto,
+        pesoUn: isNaN(pesoUn) ? null : pesoUn
+      };
+    }
+
+    msg.textContent = "Salvando...";
+    try {
+      await chamarApi({ acao: "salvar", senha: senhaAtual, aba: abaAtual, dados, original: editandoCodigo || "" });
+      editandoCodigo = null;
+      msg.textContent = "Salvo: " + nome;
+      ["codigo","nome","precoUn","qtdFardo","desconto","pesoUn","precoKg","pesoPacote","precoPacote"]
+        .forEach(id => document.getElementById(id).value = "");
+      carregar();
+    } catch (e) {
+      msg.textContent = "Erro ao salvar: " + e.message;
+    }
+  }
+
+  function editar(i) {
+    if (!logado) return;
+    const p = produtos[i];
+    editandoCodigo = p.codigo;
+    document.getElementById("codigo").value = p.codigo;
+    document.getElementById("nome").value = p.nome;
+    if (ABAS[abaAtual].carne) {
+      document.getElementById("precoKg").value = p.precoKg;
+      document.getElementById("pesoPacote").value = p.pesoPacote > 0 ? p.pesoPacote : "";
+      document.getElementById("precoPacote").value = p.precoPacote;
+    } else {
+      document.getElementById("precoUn").value = p.precoUn;
+      document.getElementById("qtdFardo").value = temFardo(p) ? p.qtdFardo : "";
+      document.getElementById("desconto").value = p.desconto || "";
+      document.getElementById("pesoUn").value = p.pesoUn > 0 ? p.pesoUn : "";
+    }
+    document.getElementById("msg").textContent = "Editando: " + p.nome + ". Altere e clique em Salvar.";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function excluir(i) {
+    if (!logado) return;
+    const p = produtos[i];
+    if (!confirm("Excluir " + p.nome + "?")) return;
+    try {
+      await chamarApi({ acao: "excluir", senha: senhaAtual, aba: abaAtual, codigo: p.codigo });
+      carregar();
+    } catch (e) {
+      alert("Erro ao excluir: " + e.message);
+    }
+  }
+
+  // ====== CALCULADORA DE QUANTIDADE ======
+  function toggleCalc(codigo) {
+    if (cardAberto) delete quantidades[cardAberto];
+    cardAberto = (cardAberto === codigo) ? null : codigo;
+    render();
+  }
+
+  function atualizarQuantidade(codigo, valor) {
+    const q = parseInt(valor, 10);
+    quantidades[codigo] = (isNaN(q) || q < 0) ? 0 : q;
+    const p = produtos.find(x => x.codigo === codigo);
+    const el = document.getElementById("total-calc");
+    if (p && el) el.textContent = fmt(quantidades[codigo] * p.precoUn);
+  }
+
+  // ====== CARTÕES ======
+  function cartao(p, i, cfg) {
+    const info = `<span>Código ${p.codigo || "-"}</span>`;
+    let corpo;
+
+    if (cfg.simples) {
+      corpo = `<div class="precos unico">
+          <div class="bloco-preco verde"><div class="rotulo">Preço</div><div class="valor verde-txt">${fmt(p.precoUn)}</div></div>
+        </div>`;
+    } else if (cfg.carne) {
+      corpo = `<div class="precos">
+          <div class="bloco-preco verde"><div class="rotulo">Valor do kg</div><div class="valor verde-txt">${fmt(p.precoKg)}</div></div>
+          <div class="bloco-preco azul"><div class="rotulo">Pacote${p.pesoPacote > 0 ? " de " + p.pesoPacote + " kg" : ""}</div><div class="valor azul-txt">${fmt(p.precoPacote)}</div></div>
+        </div>
+        <div class="extra">Kg dentro do pacote: ${fmt(kgPacote(p))}</div>`;
+    } else {
+      corpo = `<div class="precos">
+          <div class="bloco-preco verde"><div class="rotulo">Unidade</div><div class="valor verde-txt">${fmt(p.precoUn)}</div></div>
+          <div class="bloco-preco azul"><div class="rotulo">Fardo${temFardo(p) ? " (" + p.qtdFardo + " un.)" : ""}</div><div class="valor azul-txt">${temFardo(p) ? fmt(precoFardo(p)) : "-"}</div></div>
+        </div>
+        <div class="extra">Desconto: ${fmt(p.desconto)}/un · Kg: ${fmt(kgUnidade(p))} · Kg fardo: ${fmt(kgFardo(p))}</div>`;
+    }
+
+    let calc = "";
+    if (!cfg.carne) {
+      const aberto = cardAberto === p.codigo;
+      const qtd = quantidades[p.codigo] ?? 1;
+      calc = `<button class="btn-calc" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "Fechar calculadora" : "Calcular quantidade"}</button>`;
+      if (aberto) {
+        calc += `<div class="painel-calc">
+          <div class="rotulo">Quantidade de unidades</div>
+          <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
+          <div>Total: <span class="total" id="total-calc">${fmt(qtd * p.precoUn)}</span></div>
+        </div>`;
+      }
+    }
+
+    const acoes = logado ? `<div class="acoes">
+        <button class="editar" onclick="editar(${i})">Editar</button>
+        <button class="excluir" onclick="excluir(${i})">Excluir</button>
+      </div>` : "";
+
+    return `<div class="card">
+        <div class="nome">${p.nome}</div>
+        <div class="info">${info}</div>
+        ${corpo}
+        ${calc}
+        ${acoes}
+      </div>`;
+  }
+
+  function render() {
+    const termo = document.getElementById("busca").value.trim().toLowerCase();
+    const cfg = ABAS[abaAtual];
+    const grade = document.getElementById("grade");
+
+    if (erroCarga) {
+      grade.innerHTML = '<div class="vazio">' + erroCarga + '</div>';
+      return;
+    }
+    if (!carregado) {
+      grade.innerHTML = '<div class="vazio">Carregando...</div>';
+      return;
+    }
+
+    const filtrados = produtos
+      .map((p, i) => ({ p, i }))
+      .filter(({ p }) => (p.codigo + " " + p.nome).toLowerCase().includes(termo));
+
+    if (filtrados.length === 0) {
+      grade.innerHTML = '<div class="vazio">Nenhum produto encontrado.</div>';
+      return;
+    }
+
+    grade.innerHTML = filtrados.map(({ p, i }) => cartao(p, i, cfg)).join("");
+  }
+
+  // ====== IMPORTAÇÃO DA PLANILHA ======
+  // Regras de destino pelo nome do produto (o editor pode trocar o destino antes de confirmar)
+  function normalizar(t) {
+    return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/\s+/g, " ").trim();
+  }
+
+  const REGRAS = [
+    { aba: "produtos", re: /\bCALDO\b|\bFAROFA\b|\bBISC|\bSALGAD|\bBACONZITOS/ },
+    { aba: "limpeza",  re: /DETERGENTE|SABAO|AMACIANTE|SANIT|DESINF|CLORO|ESPONJA|PAPEL HIG|\bLIMPA|VEJA|\bOMO\b|ALVEJANTE|LUSTRA|INSETICIDA|BOMBRIL|MULTIUSO|SAPOLIO|PINHO|AMBIENTADOR|ODORIZA|SACO DE LIXO|SACO LIXO|\bPANO\b|VASSOURA|\bRODO\b|FLANELA|ALCOOL|DESENG/ },
+    { aba: "carnes",   re: /\bCARNE\b|FRANGO|\bCOXA|\bPEITO\b|\bFILE\b|PICANHA|LINGUICA|\bLING\b|SALSICHA|TOSCANA|CALABRESA|PRESUNTO|MORTADELA|\bBACON\b|COSTELA|ACEM|PATINHO|ALCATRA|CORACAO|MOELA|PANCETA|LOMBO|SALAME|PEIXE|SALMAO|TILAPIA|CAMARAO|HAMBURG|EMPANAD|NUGGET|KIBE|STROGONOFF|PERNIL|SASSAMI|STEAK|TIRINHA/ },
+    { aba: "bebidas",  re: /REFRI|REFRESCO|\bCOCA|PEPSI|GUARANA|FANTA|SPRITE|\bSUCO|NECTAR|CERVEJA|BRAHMA|SKOL|ANTARCTICA|HEINEKEN|ITAIPAVA|DEVASSA|VINHO|CACHACA|WHISKY|VODKA|ENERGETICO|MONSTER|RED BULL|ISOTONICO|GATORADE|H2O|AGUA MINERAL|AGUA C\/ GAS|AGUA S\/ GAS|AGUA CRISTAL|BEBIDA|\bBEB\b|DEL VAL|DV FRUT|DVF / },
+    { aba: "verduras", re: /\b(ABACATE|ABACAXI|ABOBOR|ABOBRINHA|ALHO|BANANA|BATATA|BETERRABA|CEBOLA|CENOURA|GENJIBRE|GOIABA|JERIMUM|KIWI|LARANJA|LIMAO|MACA|MACACHEIRA|MAMAO|MANGA|MARACUJA|MELAO|PEPINO|PEQUI|PERA|PIMENT|QUIABO|REPOLHO|TOMATE|UVA|ALFACE|COUVE|MILHO|MANDIOCA|BROCOLIS|ACEROLA|COCO VERDE)\b/, soKg: false }
+  ];
+
+  function classificar(nome, unidade) {
+    const n = normalizar(nome);
+    for (const regra of REGRAS) {
+      if (regra.soKg && unidade !== "KG") continue;
+      if (regra.re.test(n)) {
+        // Verduras só quando vendidas por quilo, ou com nome bem específico
+        if (regra.aba === "verduras" && unidade !== "KG" && !/ABACAXI|ALFACE|BROCOLIS|ACEROLA|COCO VERDE/.test(n)) continue;
+        return regra.aba;
+      }
+    }
+    return "produtos";
+  }
+
+  function limpaNome(nome) {
+    return String(nome || "").replace(/^\s*\d{5,}\s*-\s*/, "").replace(/\s+/g, " ").trim();
+  }
+
+  function abrirImportacao() {
+    if (!logado) return;
+    importacao = [];
+    document.getElementById("modalImport").classList.remove("oculto");
+    document.getElementById("arquivoPlanilha").value = "";
+    document.getElementById("statusImport").textContent = "Escolha o arquivo para começar.";
+    document.getElementById("resultadoImport").innerHTML = "";
+    renderPreview();
+  }
+
+  function fecharImportacao() {
+    document.getElementById("modalImport").classList.add("oculto");
+    importacao = [];
+  }
+
+  async function lerPlanilha(input) {
+    const arquivo = input.files[0];
+    if (!arquivo) return;
+    const status = document.getElementById("statusImport");
+    document.getElementById("resultadoImport").innerHTML = "";
+    if (typeof XLSX === "undefined") {
+      status.textContent = "Não foi possível carregar o leitor de planilhas. Verifique a internet.";
+      return;
+    }
+    status.textContent = "Lendo planilha...";
+    try {
+      const buffer = await arquivo.arrayBuffer();
+      const wb = XLSX.read(buffer, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const linhas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+
+      // Relatório de entradas: cada produto ocupa duas linhas.
+      // Na 1ª: Código (coluna D) e Descrição (coluna I). Na 2ª: V. Venda (coluna Q).
+      const vistos = new Set();
+      importacao = [];
+      let semPreco = 0;
+      for (let i = 0; i < linhas.length; i++) {
+        const r = linhas[i] || [];
+        const cod = r[3];
+        const descricao = r[8];
+        if (cod === null || cod === undefined) continue;
+        if (typeof descricao !== "string" || !descricao.trim()) continue;
+        const codigo = String(cod).trim();
+        if (!/^\d+$/.test(codigo)) continue;
+        if (vistos.has(codigo)) continue;
+        vistos.add(codigo);
+
+        let preco = (linhas[i + 1] || [])[16];
+        if (typeof preco === "string") preco = parseFloat(preco.replace(/\./g, "").replace(",", "."));
+        if (typeof preco !== "number" || isNaN(preco) || preco <= 0) {
+          semPreco++;
+          continue;
+        }
+        const nome = limpaNome(descricao);
+        importacao.push({ codigo, nome, preco, aba: classificar(nome, ""), qtdFardo: "", precoFardo: "" });
+      }
+
+      status.textContent = importacao.length
+        ? importacao.length + " produtos lidos (" + semPreco + " sem valor de venda foram ignorados). Se quiser, informe o fardo, ajuste o destino e confirme."
+        : "Nenhum produto com valor de venda foi encontrado nesta planilha.";
+    } catch (e) {
+      status.textContent = "Não foi possível ler a planilha: " + e.message;
+    }
+    renderPreview();
+  }
+
+  function mudarFardo(idx, campo, valor) {
+    importacao[idx][campo] = valor;
+  }
+
+  function mudarNome(idx, valor) {
+    const novo = String(valor || "").trim();
+    if (novo) importacao[idx].nome = novo;
+    renderPreview();
+  }
+
+  function removerItem(idx) {
+    importacao.splice(idx, 1);
+    renderPreview();
+  }
+
+  function renderPreview() {
+    const resumo = document.getElementById("resumoImport");
+    const lista = document.getElementById("listaImport");
+    const btn = document.getElementById("btnConfirmarImport");
+
+    const contagem = {};
+    importacao.forEach(i => contagem[i.aba] = (contagem[i.aba] || 0) + 1);
+    resumo.innerHTML = Object.keys(contagem).map(a =>
+      `<span class="chip">${ABAS[a].titulo}: ${contagem[a]}</span>`).join("");
+
+    if (!importacao.length) {
+      lista.classList.add("oculto");
+      lista.innerHTML = "";
+      btn.disabled = true;
+      return;
+    }
+
+    lista.classList.remove("oculto");
+    const campo = "font-size:14px;padding:6px 8px;width:110px";
+    lista.innerHTML = `<table>
+        <thead><tr><th>Código</th><th>Produto</th><th>Preço un.</th><th>Fardo (un.)</th><th>Preço do fardo</th><th>Vai para</th><th></th></tr></thead>
+        <tbody>${importacao.map((it, idx) => `<tr>
+          <td>${it.codigo}</td>
+          <td><input style="font-size:14px;padding:6px 8px;min-width:200px" value="${String(it.nome).replace(/"/g, "&quot;")}" onchange="mudarNome(${idx}, this.value)"></td>
+          <td>${fmt(it.preco)}</td>
+          <td>${it.aba === "carnes" ? "—" : `<input type="number" min="1" step="1" placeholder="opcional" style="${campo}" value="${it.qtdFardo}" onchange="mudarFardo(${idx}, 'qtdFardo', this.value)">`}</td>
+          <td>${it.aba === "carnes" ? "—" : `<input type="number" min="0" step="0.01" placeholder="opcional" style="${campo}" value="${it.precoFardo}" onchange="mudarFardo(${idx}, 'precoFardo', this.value)">`}</td>
+          <td><select onchange="mudarDestino(${idx}, this.value)">
+            ${Object.keys(ABAS).map(a => `<option value="${a}" ${a === it.aba ? "selected" : ""}>${ABAS[a].titulo}</option>`).join("")}
+          </select></td>
+          <td><button class="excluir" onclick="removerItem(${idx})">Remover</button></td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+    btn.disabled = false;
+  }
+
+  // Monta os itens para enviar. Se houver fardo, calcula o desconto por unidade a partir do preço do fardo.
+  function montarItens() {
+    return importacao.map(it => {
+      const base = { codigo: it.codigo, nome: it.nome, preco: it.preco, aba: it.aba };
+      if (it.aba === "carnes") return base;
+      const qtdTxt = String(it.qtdFardo || "").trim();
+      const pfTxt = String(it.precoFardo || "").trim().replace(",", ".");
+      if (!qtdTxt && !pfTxt) return base;
+      const qtd = parseInt(qtdTxt, 10);
+      const pf = parseFloat(pfTxt);
+      if (!(qtd > 0) || !(pf > 0)) {
+        throw new Error("Produto " + it.nome + ": preencha a quantidade e o preço do fardo, ou deixe os dois em branco.");
+      }
+      const desconto = Math.max(0, Math.round((it.preco - pf / qtd) * 100) / 100);
+      return { ...base, qtdFardo: qtd, desconto };
+    });
+  }
+
+  function mudarDestino(idx, aba) {
+    importacao[idx].aba = aba;
+    renderPreview();
+  }
+
+  async function confirmarImportacao() {
+    const btn = document.getElementById("btnConfirmarImport");
+    const resultado = document.getElementById("resultadoImport");
+    btn.disabled = true;
+    document.getElementById("statusImport").textContent = "Importando... não feche esta tela.";
+    try {
+      const j = await chamarApi({
+        acao: "importar",
+        senha: senhaAtual,
+        itens: montarItens()
+      });
+      const ign = j.ignorados.length;
+      resultado.innerHTML = `<div class="aviso">
+          <strong>Importação concluída.</strong><br>
+          Produtos novos: ${j.criados} · Preços atualizados: ${j.atualizados} · Ignorados: ${ign}
+          ${ign ? "<br><br>" + j.ignorados.slice(0, 15).map(x => x.codigo + " " + x.nome + " (" + x.motivo + ")").join("<br>") + (ign > 15 ? "<br>...e mais " + (ign - 15) : "") : ""}
+        </div>`;
+      document.getElementById("statusImport").textContent = "";
+      importacao = [];
+      renderPreview();
+      carregar();
+    } catch (e) {
+      resultado.innerHTML = `<div class="aviso">Erro na importação: ${e.message}</div>`;
+      btn.disabled = false;
+    }
+  }
+
+  // ====== BUSCA SEMPRE ATIVA ======
+  function focarBusca() {
+    document.getElementById("busca").focus();
+  }
+
+  document.addEventListener("keydown", e => {
+    const el = document.activeElement;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length !== 1) return;
+    e.preventDefault();
+    const busca = document.getElementById("busca");
+    busca.value += e.key;
+    busca.focus();
+    render();
+  });
+
+  // ====== INÍCIO ======
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+  atualizarTela();
+  carregar();
+  focarBusca();
+  setInterval(carregar, 60000);
+</script>
+</body>
+</html>
