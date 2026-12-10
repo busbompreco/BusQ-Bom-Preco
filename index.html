@@ -126,6 +126,16 @@
     .col-acoes button { flex: 1; }
     .painel-lista { margin: 0 14px 14px; }
   }
+  /* Um item abaixo do outro, cada um em um cartão grande */
+  .cab-lista { display: none !important; }
+  .grade { display: flex !important; flex-direction: column; gap: 12px; background: transparent; border: 0; box-shadow: none; overflow: visible; }
+  .item { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; }
+  .item-linha { padding: 18px 22px; gap: 16px; }
+  .item-linha:hover { background: #fff; }
+  .col-nome { font-size: 17px; }
+  .col-preco .val { font-size: 20px; }
+  .painel-lista { margin: 0 22px 18px; }
+  .vazio { background: #fff; }
 </style>
 </head>
 <body>
