@@ -136,6 +136,14 @@
   .col-preco .val { font-size: 20px; }
   .painel-lista { margin: 0 22px 18px; }
   .vazio { background: #fff; }
+  /* Código do produto como etiqueta */
+  .col-codigo { justify-self: start; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #f1f5f9; border: 1px solid var(--borda); border-radius: 10px; padding: 6px 10px; min-width: 88px; }
+  .col-codigo::before { content: "Código"; font-size: 10px; font-weight: 700; color: var(--cinza); text-transform: uppercase; letter-spacing: .5px; }
+  .col-codigo { font-size: 14px; font-weight: 800; color: var(--azul-escuro); font-variant-numeric: tabular-nums; }
+  .item-linha { grid-template-columns: 120px minmax(0, 1fr) 150px 150px auto; }
+  @media (max-width: 700px) {
+    .col-codigo { min-width: 0; }
+  }
 </style>
 </head>
 <body>
