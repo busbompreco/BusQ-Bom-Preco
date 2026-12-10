@@ -98,6 +98,34 @@
     .valor { font-size: 22px; }
     .botoes button { padding: 8px 12px; font-size: 13px; }
   }
+  /* Lista de produtos */
+  .grade { display: flex; flex-direction: column; gap: 0; background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); }
+  .cab-lista { display: grid; grid-template-columns: 100px minmax(0, 1fr) 150px 150px auto; gap: 12px; padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid var(--borda); font-size: 11px; font-weight: 700; color: var(--cinza); text-transform: uppercase; letter-spacing: .5px; }
+  .item { border-bottom: 1px solid var(--borda); }
+  .item:last-child { border-bottom: 0; }
+  .item-linha { display: grid; grid-template-columns: 100px minmax(0, 1fr) 150px 150px auto; gap: 12px; align-items: center; padding: 12px 16px; transition: background .15s ease; }
+  .item-linha:hover { background: #f8fbff; }
+  .col-codigo { font-size: 13px; font-weight: 600; color: var(--cinza); }
+  .col-nome { font-size: 15px; font-weight: 700; text-transform: uppercase; line-height: 1.3; min-width: 0; }
+  .col-preco { min-width: 0; }
+  .col-preco .lbl { display: block; font-size: 11px; font-weight: 600; color: var(--cinza); text-transform: uppercase; letter-spacing: .3px; }
+  .col-preco .val { display: block; font-size: 18px; font-weight: 800; white-space: nowrap; }
+  .col-acoes { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+  .btn-mini { padding: 7px 12px; font-size: 13px; background: var(--azul-claro); color: var(--azul); border: 1px solid var(--azul-borda); box-shadow: none; }
+  .btn-mini:hover { background: #dbeafe; box-shadow: none; }
+  .painel-lista { background: var(--azul-claro); margin: 0 16px 14px; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .painel-lista input { width: 130px; }
+  .painel-lista .total { font-size: 20px; }
+  @media (max-width: 700px) {
+    .cab-lista { display: none; }
+    .item-linha { grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 14px; }
+    .col-codigo { grid-column: 1 / -1; }
+    .col-nome { grid-column: 1 / -1; font-size: 16px; }
+    .col-preco .val { font-size: 17px; }
+    .col-acoes { grid-column: 1 / -1; justify-content: stretch; }
+    .col-acoes button { flex: 1; }
+    .painel-lista { margin: 0 14px 14px; }
+  }
 </style>
 </head>
 <body>
@@ -460,52 +488,34 @@
 
   // ====== CARTÕES ======
   function cartao(p, i, cfg) {
-    const info = `<span>Código ${p.codigo || "-"}</span>`;
-    let corpo;
-
+    const aberto = !cfg.carne && cardAberto === p.codigo;
+    const qtd = quantidades[p.codigo] ?? 1;
+    let precos;
     if (cfg.simples) {
-      corpo = `<div class="precos unico">
-          <div class="bloco-preco verde"><div class="rotulo">Preço</div><div class="valor verde-txt">${fmt(p.precoUn)}</div></div>
-        </div>`;
+      precos = `<div class="col-preco"><span class="lbl">Preço</span><span class="val verde-txt">${fmt(p.precoUn)}</span></div>
+        <div class="col-preco"></div>`;
     } else if (cfg.carne) {
-      corpo = `<div class="precos">
-          <div class="bloco-preco verde"><div class="rotulo">Valor do kg</div><div class="valor verde-txt">${fmt(p.precoKg)}</div></div>
-          <div class="bloco-preco azul"><div class="rotulo">Pacote${p.pesoPacote > 0 ? " de " + p.pesoPacote + " kg" : ""}</div><div class="valor azul-txt">${fmt(p.precoPacote)}</div></div>
-        </div>
-        <div class="extra">Kg dentro do pacote: ${fmt(kgPacote(p))}</div>`;
+      precos = `<div class="col-preco"><span class="lbl">Kg</span><span class="val verde-txt">${fmt(p.precoKg)}</span></div>
+        <div class="col-preco"><span class="lbl">Pacote${p.pesoPacote > 0 ? " " + p.pesoPacote + " kg" : ""}</span><span class="val azul-txt">${fmt(p.precoPacote)}</span></div>`;
     } else {
-      corpo = `<div class="precos">
-          <div class="bloco-preco verde"><div class="rotulo">Unidade</div><div class="valor verde-txt">${fmt(p.precoUn)}</div></div>
-          <div class="bloco-preco azul"><div class="rotulo">Fardo${temFardo(p) ? " (" + p.qtdFardo + " un.)" : ""}</div><div class="valor azul-txt">${temFardo(p) ? fmt(precoFardo(p)) : "-"}</div></div>
-        </div>
-        <div class="extra">Desconto: ${fmt(p.desconto)}/un · Kg: ${fmt(kgUnidade(p))} · Kg fardo: ${fmt(kgFardo(p))}</div>`;
+      precos = `<div class="col-preco"><span class="lbl">Unidade</span><span class="val verde-txt">${fmt(p.precoUn)}</span></div>
+        <div class="col-preco"><span class="lbl">Fardo${temFardo(p) ? " (" + p.qtdFardo + " un.)" : ""}</span><span class="val azul-txt">${temFardo(p) ? fmt(precoFardo(p)) : "—"}</span></div>`;
     }
-
-    let calc = "";
-    if (!cfg.carne) {
-      const aberto = cardAberto === p.codigo;
-      const qtd = quantidades[p.codigo] ?? 1;
-      calc = `<button class="btn-calc" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "Fechar calculadora" : "Calcular quantidade"}</button>`;
-      if (aberto) {
-        calc += `<div class="painel-calc">
-          <div class="rotulo">Quantidade de unidades</div>
-          <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
-          <div>Total: <span class="total" id="total-calc">${fmt(qtd * p.precoUn)}</span></div>
-        </div>`;
-      }
-    }
-
-    const acoes = logado ? `<div class="acoes">
-        <button class="editar" onclick="editar(${i})">Editar</button>
-        <button class="excluir" onclick="excluir(${i})">Excluir</button>
+    const calcBtn = cfg.carne ? "" : `<button class="btn-mini" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "Fechar" : "Calcular"}</button>`;
+    const editBtns = logado ? `<button class="editar" onclick="editar(${i})">Editar</button><button class="excluir" onclick="excluir(${i})">Excluir</button>` : "";
+    const painel = aberto ? `<div class="painel-lista">
+        <span class="rotulo">Quantidade</span>
+        <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
+        <span>Total: <span class="total" id="total-calc">${fmt(qtd * p.precoUn)}</span></span>
       </div>` : "";
-
-    return `<div class="card">
-        <div class="nome">${p.nome}</div>
-        <div class="info">${info}</div>
-        ${corpo}
-        ${calc}
-        ${acoes}
+    return `<div class="item">
+        <div class="item-linha">
+          <div class="col-codigo">${p.codigo || "-"}</div>
+          <div class="col-nome">${p.nome}</div>
+          ${precos}
+          <div class="col-acoes">${calcBtn}${editBtns}</div>
+        </div>
+        ${painel}
       </div>`;
   }
 
@@ -532,7 +542,13 @@
       return;
     }
 
-    grade.innerHTML = filtrados.map(({ p, i }) => cartao(p, i, cfg)).join("");
+    const rotulos = cfg.simples
+      ? ["Código", "Produto", "Preço", "", ""]
+      : cfg.carne
+        ? ["Código", "Produto", "Valor do kg", "Pacote", ""]
+        : ["Código", "Produto", "Unidade", "Fardo", ""];
+    const cabecalho = `<div class="cab-lista">${rotulos.map(r => `<span>${r}</span>`).join("")}</div>`;
+    grade.innerHTML = cabecalho + filtrados.map(({ p, i }) => cartao(p, i, cfg)).join("");
   }
 
   // ====== IMPORTAÇÃO DA PLANILHA ======
@@ -595,25 +611,35 @@
       const buffer = await arquivo.arrayBuffer();
       const wb = XLSX.read(buffer, { type: "array" });
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const linhas = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
-
+      // Lê as células diretamente pelo endereço (evita perder linhas ao converter a planilha).
       // Relatório de entradas: cada produto ocupa duas linhas.
       // Na 1ª: Código (coluna D) e Descrição (coluna I). Na 2ª: V. Venda (coluna Q).
+      const mapa = new Map();
+      let maxR = 0;
+      Object.keys(ws).forEach(k => {
+        if (k.charAt(0) === "!") return;
+        const cell = ws[k];
+        if (!cell || cell.v === undefined || cell.v === null || cell.v === "") return;
+        const pos = XLSX.utils.decode_cell(k);
+        mapa.set(pos.r + "," + pos.c, cell.v);
+        if (pos.r > maxR) maxR = pos.r;
+      });
+      const valorDe = (r, c) => mapa.get(r + "," + c);
+
       const vistos = new Set();
       importacao = [];
       let semPreco = 0;
-      for (let i = 0; i < linhas.length; i++) {
-        const r = linhas[i] || [];
-        const cod = r[3];
-        const descricao = r[8];
-        if (cod === null || cod === undefined) continue;
+      for (let r = 0; r <= maxR; r++) {
+        const cod = valorDe(r, 3);
+        const descricao = valorDe(r, 8);
+        if (cod === undefined) continue;
         if (typeof descricao !== "string" || !descricao.trim()) continue;
         const codigo = String(cod).trim();
         if (!/^\d+$/.test(codigo)) continue;
         if (vistos.has(codigo)) continue;
         vistos.add(codigo);
 
-        let preco = (linhas[i + 1] || [])[16];
+        let preco = valorDe(r + 1, 16);
         if (typeof preco === "string") preco = parseFloat(preco.replace(/\./g, "").replace(",", "."));
         if (typeof preco !== "number" || isNaN(preco) || preco <= 0) {
           semPreco++;
