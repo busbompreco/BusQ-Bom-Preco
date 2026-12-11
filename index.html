@@ -206,6 +206,17 @@
     .item-linha { padding: 16px; }
     .chip-cod, .chip-barras { height: 24px; }
   }
+  /* Faixa azul no topo de cada produto */
+  .item { position: relative; }
+  .item::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--azul), #38bdf8); z-index: 1; }
+  @media (max-width: 700px) {
+    .item { border-radius: 18px; }
+    .btn-seta { width: 100%; height: auto; border-radius: 12px; padding: 12px 14px; font-size: 0; }
+    .btn-seta::after { content: "Calcular quantidade"; font-size: 15px; font-weight: 600; }
+    .btn-seta.ativa::after { content: "Fechar calculadora"; }
+    .col-acoes { gap: 8px; }
+    .col-acoes .editar, .col-acoes .excluir { flex: 1; }
+  }
 </style>
 </head>
 <body>
