@@ -263,6 +263,7 @@
   <h1>BusQ Bom Preço</h1>
   <div class="botoes">
     <span id="selo" class="selo">Modo consulta</span>
+    <button id="btnImagem" class="secundario oculto" onclick="abrirImportacaoImagem()">Produtos por Imagem</button>
     <button id="btnImportar" class="secundario oculto" onclick="abrirImportacao()">Importar Planilha</button>
     <button class="secundario btn-icone" title="Ler código de barras" onclick="abrirScanner()"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg></span>Ler código de barras</button>
     <button class="secundario" onclick="carregar()">Atualizar</button>
@@ -324,9 +325,10 @@
 <!-- Importação de planilha (somente editor) -->
 <div class="modal oculto" id="modalImport">
   <div class="modal-caixa">
-    <strong style="font-size:18px">Importar planilha</strong>
-    <div class="muted">Escolha a planilha de alterações de preço exportada do e-Trade (.xlsx). Confira o destino de cada produto antes de confirmar.</div>
+    <strong id="tituloImport" style="font-size:18px">Importar planilha</strong>
+    <div class="muted" id="descImport">Escolha a planilha de alterações de preço exportada do e-Trade (.xlsx). Confira o destino de cada produto antes de confirmar.</div>
     <input type="file" id="arquivoPlanilha" accept=".xlsx,.xls" onchange="lerPlanilha(this)">
+    <input type="file" id="arquivoImagem" accept="image/*" onchange="lerImagem(this)" style="display:none">
     <div class="muted" id="statusImport"></div>
     <div id="resumoImport" class="chips"></div>
     <div class="lista-import oculto" id="listaImport"></div>
@@ -522,6 +524,7 @@
     const cfg = ABAS[abaAtual];
     document.getElementById("areaEditor").classList.toggle("oculto", !logado);
     document.getElementById("btnImportar").classList.toggle("oculto", !logado);
+    document.getElementById("btnImagem").classList.toggle("oculto", !logado);
     document.getElementById("tituloEditor").textContent = cfg.titulo;
     document.getElementById("campos-produto").style.display = cfg.carne ? "none" : "contents";
     document.getElementById("campos-carne").style.display = cfg.carne ? "contents" : "none";
@@ -929,13 +932,89 @@
     return String(nome || "").replace(/^\s*\d{5,}\s*-\s*/, "").replace(/\s+/g, " ").trim();
   }
 
-  function abrirImportacao() {
-    if (!logado) return;
+  function abrirImportacaoModal(titulo, descricao, modo) {
     importacao = [];
-    document.getElementById("modalImport").classList.remove("oculto");
+    document.getElementById("tituloImport").textContent = titulo;
+    document.getElementById("descImport").textContent = descricao;
+    document.getElementById("arquivoPlanilha").style.display = modo === "planilha" ? "" : "none";
+    document.getElementById("arquivoImagem").style.display = modo === "imagem" ? "" : "none";
     document.getElementById("arquivoPlanilha").value = "";
+    document.getElementById("arquivoImagem").value = "";
+    document.getElementById("modalImport").classList.remove("oculto");
     document.getElementById("statusImport").textContent = "Escolha o arquivo para começar.";
     document.getElementById("resultadoImport").innerHTML = "";
+    renderPreview();
+  }
+
+  function abrirImportacao() {
+    if (!logado) return;
+    abrirImportacaoModal("Importar planilha", "Escolha a planilha de alterações de preço exportada do e-Trade (.xlsx) ou o relatório de entradas (.xls). Confira o destino de cada produto antes de confirmar.", "planilha");
+  }
+
+  function abrirImportacaoImagem() {
+    if (!logado) return;
+    abrirImportacaoModal("Produtos por Imagem", "Envie uma foto ou print de uma lista com código, código EAN, nome e preço. O programa separa cada produto.", "imagem");
+  }
+
+  // Separa uma linha da lista: código, código EAN, nome e preço
+  function parseLinhaProduto(linha) {
+    let l = String(linha || "").replace(/\s+/g, " ").trim();
+    if (!l || /C[oó]digo|PRE[CÇ]O|Nome/i.test(l)) return null;
+    const precoM = l.match(/(\d{1,4}[.,]\d{2})\s*$/);
+    if (!precoM) return null;
+    const preco = parseFloat(precoM[1].replace(",", "."));
+    let resto = l.slice(0, precoM.index).trim();
+
+    const eanM = resto.match(/\b(\d{12,14})\b/);
+    const ean = eanM ? eanM[1] : "";
+    if (eanM) resto = (resto.slice(0, eanM.index) + " " + resto.slice(eanM.index + eanM[0].length)).trim();
+
+    const codM = resto.match(/^(\d{1,10})\b/);
+    let codigo = codM ? codM[1] : "";
+    if (codM) resto = resto.slice(codM[0].length).trim();
+
+    const nome = resto.replace(/^[^A-Za-zÀ-ÿ0-9]+/, "").replace(/\s+/g, " ").trim();
+    if (!nome || (!codigo && !ean) || isNaN(preco)) return null;
+    if (!codigo) codigo = ean;
+    return { codigo, codigoBarras: ean, nome: limpaNome(nome), preco };
+  }
+
+  // Lê uma foto ou print da lista com OCR e monta a prévia
+  let ocrTabela = null;
+
+  async function lerImagem(input) {
+    const arquivo = input.files[0];
+    if (!arquivo) return;
+    const status = document.getElementById("statusImport");
+    document.getElementById("resultadoImport").innerHTML = "";
+    if (typeof Tesseract === "undefined") {
+      status.textContent = "Não foi possível carregar o leitor de textos. Verifique a internet.";
+      return;
+    }
+    status.textContent = "Lendo a imagem... na primeira vez pode demorar mais.";
+    try {
+      if (!ocrTabela) ocrTabela = await Tesseract.createWorker("por+eng");
+      const { data } = await ocrTabela.recognize(arquivo);
+      const vistos = new Set();
+      importacao = [];
+      let ignoradas = 0;
+      data.text.split("\n").forEach(linha => {
+        const it = parseLinhaProduto(linha);
+        if (!it) { if (linha.trim()) ignoradas++; return; }
+        if (vistos.has(it.codigo)) return;
+        vistos.add(it.codigo);
+        importacao.push({
+          codigo: it.codigo, codigoBarras: it.codigoBarras, nome: it.nome, preco: it.preco,
+          aba: classificar(it.nome, ""), qtdFardo: "", precoFardo: ""
+        });
+      });
+      status.textContent = importacao.length
+        ? importacao.length + " produtos lidos (" + ignoradas + " linhas não reconhecidas). Confira o nome, o preço e o destino antes de confirmar."
+        : "Não consegui reconhecer produtos nesta imagem. Use uma foto mais nítida e reta, ou um print da lista.";
+    } catch (e) {
+      status.textContent = "Não foi possível ler a imagem (" + e.message + ").";
+    }
+    input.value = "";
     renderPreview();
   }
 
@@ -1040,9 +1119,10 @@
     lista.classList.remove("oculto");
     const campo = "font-size:14px;padding:6px 8px;width:110px";
     lista.innerHTML = `<table>
-        <thead><tr><th>Código</th><th>Produto</th><th>Preço un.</th><th>Fardo (un.)</th><th>Preço do fardo</th><th>Vai para</th><th></th></tr></thead>
+        <thead><tr><th>Código</th><th>Cód. barras</th><th>Produto</th><th>Preço un.</th><th>Fardo (un.)</th><th>Preço do fardo</th><th>Vai para</th><th></th></tr></thead>
         <tbody>${importacao.map((it, idx) => `<tr>
           <td>${it.codigo}</td>
+          <td>${it.codigoBarras || "—"}</td>
           <td><input style="font-size:14px;padding:6px 8px;min-width:200px" value="${String(it.nome).replace(/"/g, "&quot;")}" onchange="mudarNome(${idx}, this.value)"></td>
           <td>${fmt(it.preco)}</td>
           <td>${it.aba === "carnes" ? "—" : `<input type="number" min="1" step="1" placeholder="opcional" style="${campo}" value="${it.qtdFardo}" onchange="mudarFardo(${idx}, 'qtdFardo', this.value)">`}</td>
@@ -1059,7 +1139,7 @@
   // Monta os itens para enviar. Se houver fardo, calcula o desconto por unidade a partir do preço do fardo.
   function montarItens() {
     return importacao.map(it => {
-      const base = { codigo: it.codigo, nome: it.nome, preco: it.preco, aba: it.aba };
+      const base = { codigo: it.codigo, nome: it.nome, preco: it.preco, aba: it.aba, codigoBarras: it.codigoBarras || "" };
       if (it.aba === "carnes") return base;
       const qtdTxt = String(it.qtdFardo || "").trim();
       const pfTxt = String(it.precoFardo || "").trim().replace(",", ".");
