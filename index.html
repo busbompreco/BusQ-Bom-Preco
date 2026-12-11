@@ -239,6 +239,16 @@
   .col-nome { font-size: 19px; }
   .col-preco .val { font-size: 24px; }
   .painel-lista { margin: 0 20px 18px; }
+  /* Computador: cartão na largura toda da tela, nome e código à esquerda, preços à direita, seta para calcular */
+  @media (min-width: 701px) {
+    .grade { max-width: none; margin: 0; }
+    .item-linha { grid-template-columns: minmax(0, 1fr) 170px 180px auto !important; gap: 16px; padding: 18px 22px; }
+    .col-info, .col-acoes { grid-column: auto !important; }
+    .col-acoes { justify-content: flex-end; }
+    .col-acoes .btn-seta { flex: none; width: 42px; height: 42px; padding: 0; border-radius: 999px; font-size: 22px; }
+    .btn-seta::after, .btn-seta.ativa::after { content: none; }
+    .painel-lista { margin: 0 22px 18px; }
+  }
 </style>
 </head>
 <body>
