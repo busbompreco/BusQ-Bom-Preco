@@ -179,6 +179,16 @@
   .ico svg { width: 18px; height: 18px; fill: currentColor; }
   .aba { display: inline-flex; align-items: center; gap: 8px; }
   .btn-icone { display: inline-flex; align-items: center; gap: 8px; }
+  /* Nome em cima; código e código de barras logo abaixo, lado a lado */
+  .item-linha { grid-template-columns: minmax(0, 1fr) 165px 180px auto; }
+  .col-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .linha-cod { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .col-barras { display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--borda); border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums; }
+  .col-barras svg { width: 14px; height: 14px; fill: currentColor; }
+  @media (max-width: 700px) {
+    .item-linha { grid-template-columns: 1fr 1fr; }
+    .col-info { grid-column: 1 / -1; }
+  }
 </style>
 </head>
 <body>
@@ -582,7 +592,7 @@
     }
     const seta = cfg.carne ? "" : `<button class="btn-seta${aberto ? " ativa" : ""}" title="Calcular quantidade" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "×" : "›"}</button>`;
     const editBtns = logado ? `<button class="editar" onclick="editar(${i})">Editar</button><button class="excluir" onclick="excluir(${i})">Excluir</button>` : "";
-    const barras = p.codigoBarras ? `<span class="col-barras">Barras: ${p.codigoBarras}</span>` : "";
+    const barras = p.codigoBarras ? `<span class="col-barras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg>${p.codigoBarras}</span>` : "";
     const painel = aberto ? `<div class="painel-lista">
         <span class="rotulo">Quantidade</span>
         <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
@@ -590,8 +600,10 @@
       </div>` : "";
     return `<div class="item">
         <div class="item-linha">
-          <div class="col-id"><span class="col-codigo">Código: ${p.codigo || "-"}</span>${barras}</div>
-          <div class="col-nome">${p.nome}</div>
+          <div class="col-info">
+            <div class="col-nome">${p.nome}</div>
+            <div class="linha-cod"><span class="col-codigo">Código: ${p.codigo || "-"}</span>${barras}</div>
+          </div>
           ${boxes}
           <div class="col-acoes">${seta}${editBtns}</div>
         </div>
