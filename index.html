@@ -217,6 +217,16 @@
     .col-acoes { gap: 8px; }
     .col-acoes .editar, .col-acoes .excluir { flex: 1; }
   }
+  /* Ajustes finais: nome sem negrito, código em contorno e celular corrigido */
+  .col-nome { font-weight: 400; }
+  .chip-cod { background: #fff; color: #475569; border: 1px solid #cbd5e1; font-weight: 600; }
+  @media (max-width: 700px) {
+    .item-linha { grid-template-columns: 1fr 1fr !important; gap: 10px 12px; }
+    .col-info, .col-acoes { grid-column: 1 / -1; }
+    .col-acoes { justify-content: stretch; }
+    .col-acoes .btn-seta { flex: 1 1 100%; width: 100%; }
+    .col-acoes .editar, .col-acoes .excluir { flex: 1; }
+  }
 </style>
 </head>
 <body>
