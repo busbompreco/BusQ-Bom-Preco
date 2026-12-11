@@ -144,6 +144,41 @@
   @media (max-width: 700px) {
     .col-codigo { min-width: 0; }
   }
+  /* Código em etiqueta, alinhado e legível */
+  .col-codigo { justify-self: start; display: inline-flex; align-items: center; justify-content: center; min-width: 84px; padding: 5px 10px; background: #f1f5f9; border: 1px solid var(--borda); border-radius: 8px; font-size: 12px; font-weight: 700; color: #334155; font-variant-numeric: tabular-nums; letter-spacing: .3px; white-space: nowrap; }
+  .item-linha { grid-template-columns: 110px minmax(0, 1fr) 150px 150px auto; }
+  @media (max-width: 700px) {
+    .col-codigo { justify-self: start; }
+  }
+  /* Linha de produto no estilo da referência */
+  .item-linha { grid-template-columns: 190px minmax(0, 1fr) 165px 180px auto; gap: 14px; padding: 16px 20px; }
+  .col-id { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
+  .col-barras { font-size: 11px; color: var(--cinza); font-variant-numeric: tabular-nums; letter-spacing: .3px; }
+  .col-nome { font-size: 16px; }
+  .col-preco { border-radius: 14px; padding: 10px 14px; text-align: center; min-width: 0; }
+  .col-preco .lbl { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+  .col-preco .val { text-align: center; font-size: 20px; font-weight: 800; color: inherit; }
+  .box-verde { background: #dcfce7; }
+  .box-verde .lbl, .box-verde .val { color: #16a34a; }
+  .box-azul { background: #dbeafe; }
+  .box-azul .lbl, .box-azul .val { color: #1d4ed8; }
+  .vazio-col { visibility: hidden; }
+  .col-acoes { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+  .btn-seta { width: 40px; height: 40px; padding: 0; border-radius: 999px; background: #eff6ff; color: var(--azul); border: 1px solid var(--azul-borda); font-size: 22px; line-height: 1; box-shadow: none; }
+  .btn-seta:hover { background: #dbeafe; box-shadow: none; }
+  .btn-seta.ativa { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .resultado .info span { background: #fff; }
+  @media (max-width: 700px) {
+    .item-linha { grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 14px; }
+    .col-id { grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .col-nome { grid-column: 1 / -1; }
+    .col-acoes { grid-column: 1 / -1; justify-content: flex-end; }
+  }
+  /* Ícones das categorias e do leitor */
+  .ico { display: inline-flex; align-items: center; justify-content: center; }
+  .ico svg { width: 18px; height: 18px; fill: currentColor; }
+  .aba { display: inline-flex; align-items: center; gap: 8px; }
+  .btn-icone { display: inline-flex; align-items: center; gap: 8px; }
 </style>
 </head>
 <body>
@@ -153,23 +188,26 @@
   <div class="botoes">
     <span id="selo" class="selo">Modo consulta</span>
     <button id="btnImportar" class="secundario oculto" onclick="abrirImportacao()">Importar Planilha</button>
+    <button class="secundario btn-icone" title="Ler código de barras" onclick="abrirScanner()"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg></span>Ler código de barras</button>
     <button class="secundario" onclick="carregar()">Atualizar</button>
     <button id="btnEditor" class="secundario" onclick="alternarEditor()">Editor</button>
   </div>
 </div>
 
-<div class="abas">
-  <button class="aba ativa" id="aba-produtos" onclick="trocarAba('produtos')">Produtos</button>
-  <button class="aba" id="aba-carnes" onclick="trocarAba('carnes')">Carnes</button>
-  <button class="aba" id="aba-aleatorios" onclick="trocarAba('aleatorios')">Aleatórios</button>
-  <button class="aba" id="aba-bebidas" onclick="trocarAba('bebidas')">Bebidas</button>
-  <button class="aba" id="aba-limpeza" onclick="trocarAba('limpeza')">Limpeza</button>
-  <button class="aba" id="aba-padaria" onclick="trocarAba('padaria')">Padaria</button>
-  <button class="aba" id="aba-verduras" onclick="trocarAba('verduras')">Verduras</button>
-</div>
+
 
 <div class="card-busca">
   <input id="busca" class="busca" placeholder="Digite o código ou o nome do produto..." oninput="render()">
+</div>
+
+<div class="abas">
+  <button class="aba ativa" id="aba-produtos" onclick="trocarAba('produtos')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.6 3.3L12 10.8 5.4 7.5 12 4.2zM5 9.1l6 3v7.6l-6-3V9.1zm14 0v7.6l-6 3v-7.6l6-3z"/></svg></span>Produtos</button>
+  <button class="aba" id="aba-carnes" onclick="trocarAba('carnes')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6c-3 1-4.5 4-3.5 7.5C4.5 17 7.5 19 11 19c3 0 5-1 7-3.5s2-6-.5-8.5C15.5 5 11 4.5 7 6z"/><circle cx="18.5" cy="18" r="2"/></svg></span>Carnes</button>
+  <button class="aba" id="aba-aleatorios" onclick="trocarAba('aleatorios')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm3 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span>Aleatórios</button>
+  <button class="aba" id="aba-bebidas" onclick="trocarAba('bebidas')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v3l1 2v13a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7l1-2V2z"/></svg></span>Bebidas</button>
+  <button class="aba" id="aba-limpeza" onclick="trocarAba('limpeza')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h3v3l-2 2v11a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V10L6 8V5h3V2z"/></svg></span>Limpeza</button>
+  <button class="aba" id="aba-padaria" onclick="trocarAba('padaria')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-3 2-5 5-5h6c3 0 5 2 5 5 0 1-1 2-2 2l1 3c0 1-1 2-2 2H7c-1 0-2-1-2-2l1-3c-1 0-2-1-2-2z"/></svg></span>Padaria</button>
+  <button class="aba" id="aba-verduras" onclick="trocarAba('verduras')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C10 3 4 9 4 17v4h4c8 0 12-6 12-18zM4 21c2-6 6-10 11-12-4 3-7 6-9 12H4z"/></svg></span>Verduras</button>
 </div>
 
 <!-- Login do editor -->
@@ -188,6 +226,7 @@
   <div class="form-grid">
     <input id="codigo" placeholder="Código (ex: 1001)">
     <input id="nome" placeholder="Nome do produto">
+    <input id="codigoBarras" inputmode="numeric" placeholder="Código de barras (opcional)">
     <div id="campos-produto" style="display:contents">
       <input id="precoUn" type="number" step="0.01" placeholder="Preço unidade (R$)">
       <input class="extra-campo" id="qtdFardo" type="number" step="1" placeholder="Unidades no fardo (opcional)">
@@ -222,6 +261,26 @@
     </div>
   </div>
 </div>
+
+<!-- Leitor de código de barras -->
+<div class="modal oculto" id="modalScan">
+  <div class="modal-caixa">
+    <strong style="font-size:18px">Leitor de código de barras</strong>
+    <video id="video" playsinline muted></video>
+    <div class="muted" id="scanStatus">Iniciando câmera...</div>
+    <div class="form-grid" style="margin-top:0">
+      <input id="barraDigitada" inputmode="numeric" placeholder="Ou digite o código de barras">
+      <button onclick="buscarBarrasDigitado()">Buscar</button>
+    </div>
+    <div id="resultadoScan"></div>
+    <div class="botoes" style="justify-content:flex-end">
+      <button class="cinza" onclick="fecharScanner()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Biblioteca de leitura de código de barras (ZXing) -->
+<script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 
 <!-- Leitor da planilha (biblioteca SheetJS) -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -414,6 +473,7 @@
     const cfg = ABAS[abaAtual];
     const codigo = document.getElementById("codigo").value.trim();
     const nome = document.getElementById("nome").value.trim();
+    const codigoBarras = document.getElementById("codigoBarras").value.trim();
 
     if (!codigo) { msg.textContent = "Informe o código do produto."; return; }
     if (!nome) { msg.textContent = "Informe o nome do produto."; return; }
@@ -426,7 +486,7 @@
       if (isNaN(precoKg)) { msg.textContent = "Informe o preço do kg."; return; }
       if (isNaN(pesoPacote) || pesoPacote <= 0) { msg.textContent = "Informe o peso do pacote em kg."; return; }
       if (isNaN(precoPacote)) { msg.textContent = "Informe o preço do pacote."; return; }
-      dados = { codigo, nome, precoKg, pesoPacote, precoPacote };
+      dados = { codigo, nome, codigoBarras, precoKg, pesoPacote, precoPacote };
     } else {
       const precoUn = numeroDe("precoUn");
       const qtdFardo = numeroDe("qtdFardo");
@@ -437,7 +497,7 @@
       if (!isNaN(qtdFardo) && qtdFardo <= 0) { msg.textContent = "Unidades no fardo deve ser maior que zero, ou deixe em branco."; return; }
       if (!isNaN(pesoUn) && pesoUn <= 0) { msg.textContent = "Peso da unidade deve ser maior que zero, ou deixe em branco."; return; }
       dados = {
-        codigo, nome, precoUn,
+        codigo, nome, codigoBarras, precoUn,
         qtdFardo: isNaN(qtdFardo) ? null : qtdFardo,
         desconto,
         pesoUn: isNaN(pesoUn) ? null : pesoUn
@@ -449,7 +509,7 @@
       await chamarApi({ acao: "salvar", senha: senhaAtual, aba: abaAtual, dados, original: editandoCodigo || "" });
       editandoCodigo = null;
       msg.textContent = "Salvo: " + nome;
-      ["codigo","nome","precoUn","qtdFardo","desconto","pesoUn","precoKg","pesoPacote","precoPacote"]
+      ["codigo","nome","codigoBarras","precoUn","qtdFardo","desconto","pesoUn","precoKg","pesoPacote","precoPacote"]
         .forEach(id => document.getElementById(id).value = "");
       carregar();
     } catch (e) {
@@ -463,6 +523,7 @@
     editandoCodigo = p.codigo;
     document.getElementById("codigo").value = p.codigo;
     document.getElementById("nome").value = p.nome;
+    document.getElementById("codigoBarras").value = p.codigoBarras || "";
     if (ABAS[abaAtual].carne) {
       document.getElementById("precoKg").value = p.precoKg;
       document.getElementById("pesoPacote").value = p.pesoPacote > 0 ? p.pesoPacote : "";
@@ -508,19 +569,20 @@
   function cartao(p, i, cfg) {
     const aberto = !cfg.carne && cardAberto === p.codigo;
     const qtd = quantidades[p.codigo] ?? 1;
-    let precos;
+    let boxes;
     if (cfg.simples) {
-      precos = `<div class="col-preco"><span class="lbl">Preço</span><span class="val verde-txt">${fmt(p.precoUn)}</span></div>
-        <div class="col-preco"></div>`;
+      boxes = `<div class="col-preco box-verde"><span class="lbl">Preço</span><span class="val">${fmt(p.precoUn)}</span></div>
+        <div class="col-preco vazio-col"></div>`;
     } else if (cfg.carne) {
-      precos = `<div class="col-preco"><span class="lbl">Kg</span><span class="val verde-txt">${fmt(p.precoKg)}</span></div>
-        <div class="col-preco"><span class="lbl">Pacote${p.pesoPacote > 0 ? " " + p.pesoPacote + " kg" : ""}</span><span class="val azul-txt">${fmt(p.precoPacote)}</span></div>`;
+      boxes = `<div class="col-preco box-verde"><span class="lbl">Valor do kg</span><span class="val">${fmt(p.precoKg)}</span></div>
+        <div class="col-preco box-azul"><span class="lbl">Pacote${p.pesoPacote > 0 ? " " + p.pesoPacote + " kg" : ""}</span><span class="val">${fmt(p.precoPacote)}</span></div>`;
     } else {
-      precos = `<div class="col-preco"><span class="lbl">Unidade</span><span class="val verde-txt">${fmt(p.precoUn)}</span></div>
-        <div class="col-preco"><span class="lbl">Fardo${temFardo(p) ? " (" + p.qtdFardo + " un.)" : ""}</span><span class="val azul-txt">${temFardo(p) ? fmt(precoFardo(p)) : "—"}</span></div>`;
+      boxes = `<div class="col-preco box-verde"><span class="lbl">Unidade</span><span class="val">${fmt(p.precoUn)}</span></div>
+        <div class="col-preco box-azul"><span class="lbl">Fardo${temFardo(p) ? " (" + p.qtdFardo + " un.)" : ""}</span><span class="val">${temFardo(p) ? fmt(precoFardo(p)) : "—"}</span></div>`;
     }
-    const calcBtn = cfg.carne ? "" : `<button class="btn-mini" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "Fechar" : "Calcular"}</button>`;
+    const seta = cfg.carne ? "" : `<button class="btn-seta${aberto ? " ativa" : ""}" title="Calcular quantidade" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "×" : "›"}</button>`;
     const editBtns = logado ? `<button class="editar" onclick="editar(${i})">Editar</button><button class="excluir" onclick="excluir(${i})">Excluir</button>` : "";
+    const barras = p.codigoBarras ? `<span class="col-barras">Barras: ${p.codigoBarras}</span>` : "";
     const painel = aberto ? `<div class="painel-lista">
         <span class="rotulo">Quantidade</span>
         <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
@@ -528,10 +590,10 @@
       </div>` : "";
     return `<div class="item">
         <div class="item-linha">
-          <div class="col-codigo">${p.codigo || "-"}</div>
+          <div class="col-id"><span class="col-codigo">Código: ${p.codigo || "-"}</span>${barras}</div>
           <div class="col-nome">${p.nome}</div>
-          ${precos}
-          <div class="col-acoes">${calcBtn}${editBtns}</div>
+          ${boxes}
+          <div class="col-acoes">${seta}${editBtns}</div>
         </div>
         ${painel}
       </div>`;
@@ -565,8 +627,108 @@
       : cfg.carne
         ? ["Código", "Produto", "Valor do kg", "Pacote", ""]
         : ["Código", "Produto", "Unidade", "Fardo", ""];
-    const cabecalho = `<div class="cab-lista">${rotulos.map(r => `<span>${r}</span>`).join("")}</div>`;
+    const cabecalho = "";
     grade.innerHTML = cabecalho + filtrados.map(({ p, i }) => cartao(p, i, cfg)).join("");
+  }
+
+  // ====== LEITOR DE CÓDIGO DE BARRAS ======
+  let controlesScanner = null;
+
+  function pararScanner() {
+    if (controlesScanner) {
+      try { controlesScanner.stop(); } catch (e) {}
+      controlesScanner = null;
+    }
+  }
+
+  async function abrirScanner() {
+    document.getElementById("modalScan").classList.remove("oculto");
+    document.getElementById("resultadoScan").innerHTML = "";
+    document.getElementById("barraDigitada").value = "";
+    const status = document.getElementById("scanStatus");
+    status.textContent = "Iniciando câmera...";
+    if (typeof ZXingBrowser === "undefined") {
+      status.textContent = "Não foi possível carregar o leitor. Verifique a internet ou digite o código abaixo.";
+      return;
+    }
+    try {
+      const leitor = new ZXingBrowser.BrowserMultiFormatReader();
+      controlesScanner = await leitor.decodeFromVideoDevice(undefined, document.getElementById("video"), (resultado) => {
+        if (resultado) {
+          const codigo = resultado.getText();
+          pararScanner();
+          buscarBarras(codigo);
+        }
+      });
+      status.textContent = "Aponte a câmera para o código de barras.";
+    } catch (e) {
+      status.textContent = "Não foi possível abrir a câmera (" + e.message + "). Digite o código abaixo.";
+    }
+  }
+
+  function fecharScanner() {
+    pararScanner();
+    document.getElementById("modalScan").classList.add("oculto");
+  }
+
+  function buscarBarrasDigitado() {
+    const codigo = document.getElementById("barraDigitada").value.trim();
+    if (!codigo) return;
+    pararScanner();
+    buscarBarras(codigo);
+  }
+
+  async function buscarListaAba(aba) {
+    try {
+      const r = await fetch(API_URL + "?aba=" + aba);
+      const j = await r.json();
+      if (!j.ok) return [];
+      localStorage.setItem(chaveCache(aba), JSON.stringify(j.dados));
+      return j.dados.map(p => ({ ...p, aba }));
+    } catch (e) {
+      const guardado = localStorage.getItem(chaveCache(aba));
+      return guardado ? JSON.parse(guardado).map(p => ({ ...p, aba })) : [];
+    }
+  }
+
+  async function buscarBarras(codigo) {
+    const resultadoEl = document.getElementById("resultadoScan");
+    document.getElementById("scanStatus").textContent = "Procurando " + codigo + "...";
+    resultadoEl.innerHTML = "";
+
+    const listas = await Promise.all(Object.keys(ABAS).map(aba => buscarListaAba(aba)));
+    const encontrado = listas.flat().find(p => (p.codigoBarras || "") === codigo);
+
+    if (!encontrado) {
+      document.getElementById("scanStatus").textContent = "Produto não encontrado.";
+      resultadoEl.innerHTML = '<div class="muted">Nenhum produto cadastrado com o código de barras ' + codigo + '.</div>';
+      return;
+    }
+
+    const cfg = ABAS[encontrado.aba];
+    const linhas = cfg.carne
+      ? `<div class="precos">
+          <div class="bloco-preco box-verde"><div class="rotulo">Valor do kg</div><div class="valor">${fmt(encontrado.precoKg)}</div></div>
+          <div class="bloco-preco box-azul"><div class="rotulo">Pacote</div><div class="valor">${fmt(encontrado.precoPacote)}</div></div>
+        </div>`
+      : `<div class="precos">
+          <div class="bloco-preco box-verde"><div class="rotulo">Unidade</div><div class="valor">${fmt(encontrado.precoUn)}</div></div>
+          <div class="bloco-preco box-azul"><div class="rotulo">Fardo</div><div class="valor">${temFardo(encontrado) ? fmt(precoFardo(encontrado)) : "—"}</div></div>
+        </div>`;
+
+    document.getElementById("scanStatus").textContent = "Produto encontrado.";
+    resultadoEl.innerHTML = `<div class="resultado">
+        <div class="nome">${encontrado.nome}</div>
+        <div class="info"><span>Código ${encontrado.codigo}</span><span>Barras ${encontrado.codigoBarras}</span><span>${cfg.titulo}</span></div>
+        ${linhas}
+        <button style="margin-top:10px;width:100%" onclick='verNaLista(${JSON.stringify(encontrado.aba)}, ${JSON.stringify(encontrado.codigo)})'>Ver na lista</button>
+      </div>`;
+  }
+
+  function verNaLista(aba, codigo) {
+    fecharScanner();
+    document.getElementById("busca").value = codigo;
+    trocarAba(aba);
   }
 
   // ====== IMPORTAÇÃO DA PLANILHA ======
