@@ -251,6 +251,9 @@
   }
   /* Nome dos produtos em negrito, como na versão anterior */
   .col-nome { font-weight: 700; font-size: 19px; letter-spacing: -.2px; }
+  /* Leitor: vídeo com altura limitada, para o botão Fechar continuar visível */
+  video { max-height: 50vh; width: 100%; object-fit: cover; }
+  .modal-caixa { overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -728,11 +731,7 @@
     }
     try {
       const leitor = new ZXingBrowser.BrowserMultiFormatReader();
-      // Câmera traseira em alta resolução, para ler códigos pequenos ou em embalagens brilhantes
-      controlesScanner = await leitor.decodeFromConstraints({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false
-      }, document.getElementById("video"), (resultado) => {
+      controlesScanner = await leitor.decodeFromVideoDevice(undefined, document.getElementById("video"), (resultado) => {
         if (resultado) {
           const codigo = resultado.getText();
           pararScanner();
