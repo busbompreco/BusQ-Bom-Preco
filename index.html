@@ -189,6 +189,23 @@
     .item-linha { grid-template-columns: 1fr 1fr; }
     .col-info { grid-column: 1 / -1; }
   }
+  /* Acabamento da linha de produto */
+  .item-linha { padding: 18px 22px; gap: 18px; grid-template-columns: minmax(0, 1fr) 170px 180px auto; }
+  .item-linha:hover { background: #f8fbff; }
+  .col-info { gap: 10px; }
+  .col-nome { font-size: 17px; font-weight: 800; letter-spacing: -.2px; text-transform: uppercase; line-height: 1.25; color: var(--texto); }
+  .linha-cod { gap: 8px; }
+  .chip-cod { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; }
+  .chip-barras { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--borda); color: #334155; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chip-barras svg { width: 14px; height: 14px; fill: currentColor; }
+  .col-preco { padding: 12px 14px; border-radius: 16px; }
+  .col-preco .lbl { font-size: 10.5px; letter-spacing: .6px; }
+  .col-preco .val { font-size: 21px; margin-top: 2px; }
+  .btn-seta { width: 42px; height: 42px; }
+  @media (max-width: 700px) {
+    .item-linha { padding: 16px; }
+    .chip-cod, .chip-barras { height: 24px; }
+  }
 </style>
 </head>
 <body>
@@ -592,7 +609,7 @@
     }
     const seta = cfg.carne ? "" : `<button class="btn-seta${aberto ? " ativa" : ""}" title="Calcular quantidade" onclick='toggleCalc(${JSON.stringify(p.codigo)})'>${aberto ? "×" : "›"}</button>`;
     const editBtns = logado ? `<button class="editar" onclick="editar(${i})">Editar</button><button class="excluir" onclick="excluir(${i})">Excluir</button>` : "";
-    const barras = p.codigoBarras ? `<span class="col-barras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg>${p.codigoBarras}</span>` : "";
+    const barras = p.codigoBarras ? `<span class="chip-barras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg>${p.codigoBarras}</span>` : "";
     const painel = aberto ? `<div class="painel-lista">
         <span class="rotulo">Quantidade</span>
         <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
@@ -602,7 +619,7 @@
         <div class="item-linha">
           <div class="col-info">
             <div class="col-nome">${p.nome}</div>
-            <div class="linha-cod"><span class="col-codigo">Código: ${p.codigo || "-"}</span>${barras}</div>
+            <div class="linha-cod"><span class="chip-cod">Cód. ${p.codigo || "-"}</span>${barras}</div>
           </div>
           ${boxes}
           <div class="col-acoes">${seta}${editBtns}</div>
