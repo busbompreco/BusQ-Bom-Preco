@@ -227,6 +227,18 @@
     .col-acoes .btn-seta { flex: 1 1 100%; width: 100%; }
     .col-acoes .editar, .col-acoes .excluir { flex: 1; }
   }
+  /* Mesmo visual do celular também no computador: cartões em coluna, centralizados */
+  .grade { max-width: 600px; margin: 0 auto; }
+  .item-linha { grid-template-columns: 1fr 1fr !important; gap: 12px; padding: 18px 20px; }
+  .col-info, .col-acoes { grid-column: 1 / -1; }
+  .col-acoes { justify-content: stretch; }
+  .col-acoes .btn-seta { flex: 1 1 100%; width: 100%; height: auto; border-radius: 12px; padding: 12px 14px; font-size: 0; }
+  .btn-seta::after { content: "Calcular quantidade"; font-size: 15px; font-weight: 600; }
+  .btn-seta.ativa::after { content: "Fechar calculadora"; }
+  .col-acoes .editar, .col-acoes .excluir { flex: 1; }
+  .col-nome { font-size: 19px; }
+  .col-preco .val { font-size: 24px; }
+  .painel-lista { margin: 0 20px 18px; }
 </style>
 </head>
 <body>
