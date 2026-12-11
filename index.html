@@ -960,11 +960,21 @@
   function parseLinhaProduto(linha) {
     let l = String(linha || "").replace(/\s+/g, " ").trim();
     if (!l || /C[oó]digo|PRE[CÇ]O|Nome/i.test(l)) return null;
+    l = l.replace(/[|—–]/g, " ").replace(/\s+/g, " ").trim();
+    let preco, precoIdx;
     const todosPrecos = [...l.matchAll(/(\d{1,4}[.,]\d{2})(?!\d)/g)];
-    if (!todosPrecos.length) return null;
-    const precoM = todosPrecos[todosPrecos.length - 1];
-    const preco = parseFloat(precoM[1].replace(",", "."));
-    let resto = l.slice(0, precoM.index).trim();
+    if (todosPrecos.length) {
+      const m = todosPrecos[todosPrecos.length - 1];
+      preco = parseFloat(m[1].replace(",", "."));
+      precoIdx = m.index;
+    } else {
+      // O leitor às vezes perde a vírgula: "525" vira R$ 5,25
+      const m = l.match(/\s(\d{3,5})\s*$/);
+      if (!m) return null;
+      preco = parseInt(m[1], 10) / 100;
+      precoIdx = m.index;
+    }
+    let resto = l.slice(0, precoIdx).trim();
 
     const eanM = resto.match(/\b(\d{12,14})\b/);
     const ean = eanM ? eanM[1] : "";
