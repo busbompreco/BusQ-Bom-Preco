@@ -254,6 +254,7 @@
   /* Leitor: vídeo com altura limitada, para o botão Fechar continuar visível */
   video { max-height: 50vh; width: 100%; object-fit: cover; }
   .modal-caixa { overflow-y: auto; }
+  .botao-foto { display: block; text-align: center; padding: 12px; border-radius: 12px; background: var(--azul-claro); color: var(--azul); border: 1px solid var(--azul-borda); font-weight: 600; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -346,6 +347,12 @@
     <div class="form-grid" style="margin-top:0">
       <input id="barraDigitada" inputmode="numeric" placeholder="Ou digite o código de barras">
       <button onclick="buscarBarrasDigitado()">Buscar</button>
+    </div>
+    <div class="form-grid" style="margin-top:0">
+      <label class="botao-foto">
+        📷 Tirar foto do código
+        <input type="file" id="fotoCodigo" accept="image/*" capture="environment" onchange="lerFoto(this)" style="display:none">
+      </label>
     </div>
     <div id="resultadoScan"></div>
     <div class="botoes" style="justify-content:flex-end">
@@ -710,12 +717,21 @@
 
   // ====== LEITOR DE CÓDIGO DE BARRAS ======
   let controlesScanner = null;
+  let scannerStream = null;
+  let scannerAtivo = false;
 
   function pararScanner() {
+    scannerAtivo = false;
     if (controlesScanner) {
       try { controlesScanner.stop(); } catch (e) {}
       controlesScanner = null;
     }
+    if (scannerStream) {
+      scannerStream.getTracks().forEach(t => t.stop());
+      scannerStream = null;
+    }
+    const video = document.getElementById("video");
+    if (video) video.srcObject = null;
   }
 
   async function abrirScanner() {
@@ -723,30 +739,84 @@
     document.getElementById("resultadoScan").innerHTML = "";
     document.getElementById("barraDigitada").value = "";
     const status = document.getElementById("scanStatus");
+    const video = document.getElementById("video");
     status.textContent = "Iniciando câmera...";
 
-    if (typeof ZXingBrowser === "undefined") {
-      status.textContent = "Não foi possível carregar o leitor. Verifique a internet ou digite o código abaixo.";
-      return;
-    }
+    let stream;
     try {
-      const leitor = new ZXingBrowser.BrowserMultiFormatReader();
-      controlesScanner = await leitor.decodeFromVideoDevice(undefined, document.getElementById("video"), (resultado) => {
-        if (resultado) {
-          const codigo = resultado.getText();
-          pararScanner();
-          buscarBarras(codigo);
-        }
-      });
-      status.textContent = "Aponte a câmera para o código de barras.";
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
     } catch (e) {
-      status.textContent = "Não foi possível abrir a câmera (" + e.message + "). Digite o código abaixo.";
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      } catch (e2) {
+        status.textContent = "Não foi possível abrir a câmera (" + e2.message + "). Digite o código abaixo.";
+        return;
+      }
     }
+    scannerStream = stream;
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
+    scannerAtivo = true;
+
+    // O primeiro leitor que reconhecer o código encerra a leitura
+    let encontrado = false;
+    const aoLer = codigo => {
+      if (encontrado || !scannerAtivo || !codigo) return;
+      encontrado = true;
+      pararScanner();
+      buscarBarras(codigo);
+    };
+
+    // Leitor nativo do Chrome, quando existir
+    if ("BarcodeDetector" in window) {
+      const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"] });
+      const procurar = async () => {
+        if (!scannerAtivo || encontrado) return;
+        try {
+          const achados = await detector.detect(video);
+          if (achados.length) { aoLer(achados[0].rawValue); return; }
+        } catch (e) {}
+        setTimeout(procurar, 150);
+      };
+      procurar();
+    }
+
+    // Leitor ZXing, sempre em paralelo
+    if (typeof ZXingBrowser !== "undefined") {
+      try {
+        const leitor = new ZXingBrowser.BrowserMultiFormatReader();
+        controlesScanner = await leitor.decodeFromStream(stream, video, (resultado) => {
+          if (resultado) aoLer(resultado.getText());
+        });
+      } catch (e) {}
+    }
+
+    status.textContent = "Aponte a câmera para o código de barras.";
   }
 
   function fecharScanner() {
     pararScanner();
     document.getElementById("modalScan").classList.add("oculto");
+  }
+
+  // Lê o código a partir de uma foto tirada com a câmera do celular (costuma ser mais precisa)
+  async function lerFoto(input) {
+    const arquivo = input.files[0];
+    if (!arquivo) return;
+    pararScanner();
+    const status = document.getElementById("scanStatus");
+    status.textContent = "Lendo a foto...";
+    const url = URL.createObjectURL(arquivo);
+    try {
+      const leitor = new ZXingBrowser.BrowserMultiFormatReader();
+      const resultado = await leitor.decodeFromImageUrl(url);
+      buscarBarras(resultado.getText());
+    } catch (e) {
+      status.textContent = "Não consegui ler a foto. Tente de mais perto, com boa luz e o código reto, ou digite o código abaixo.";
+    } finally {
+      URL.revokeObjectURL(url);
+      input.value = "";
+    }
   }
 
   function buscarBarrasDigitado() {
