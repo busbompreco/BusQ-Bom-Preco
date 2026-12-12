@@ -261,6 +261,40 @@
   .acoes-edicao { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
   .acoes-edicao button { margin-top: 0; }
   @media (max-width: 700px) { .painel-edicao { margin: 0 14px 14px; } }
+  /* Consulta de Preço */
+  .consulta { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; margin-bottom: 12px; }
+  .cons-cab, .cons-linha { display: grid; grid-template-columns: 110px minmax(0, 1fr) 150px 150px 140px 40px; gap: 12px; align-items: center; padding: 12px 18px; }
+  .cons-cab { background: #eef4ff; font-size: 12px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .4px; }
+  .cons-corpo { min-height: 360px; max-height: 60vh; overflow-y: auto; }
+  .cons-linha { border-top: 1px solid var(--borda); }
+  .cons-linha:nth-child(even) { background: #fafcff; }
+  .cons-cod { font-weight: 700; color: var(--cinza); font-size: 13px; }
+  .cons-nome { font-weight: 700; text-transform: uppercase; font-size: 15px; }
+  .cons-unit { font-weight: 700; color: #16a34a; background: #dcfce7; border-radius: 10px; padding: 6px 10px; text-align: center; }
+  .cons-qtd { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; }
+  .cons-qtd b { min-width: 28px; text-align: center; }
+  .mini { padding: 4px 10px; font-size: 16px; border-radius: 8px; background: #e2e8f0; color: #0f172a; box-shadow: none; margin-top: 0; }
+  .cons-sub { font-weight: 800; color: #1d4ed8; background: #dbeafe; border-radius: 10px; padding: 6px 10px; text-align: center; }
+  .lixeira { width: 34px; height: 34px; padding: 0; border-radius: 10px; background: #ef4444; color: #fff; margin-top: 0; }
+  .cons-status { padding: 6px 18px; font-size: 13px; }
+  .cons-rodape { display: grid; grid-template-columns: minmax(0, 1fr) 200px 240px; gap: 12px; padding: 14px; background: #eef4ff; border-top: 1px solid var(--borda); }
+  .cons-entrada { display: flex; align-items: center; gap: 10px; background: #fff; border: 2px solid var(--azul-borda); border-radius: 14px; padding: 0 14px; }
+  .cons-entrada input { border: 0; padding: 14px 4px; font-size: 17px; box-shadow: none; }
+  .cons-entrada input:focus { box-shadow: none; border: 0; }
+  .cons-ico svg { width: 26px; height: 26px; color: var(--azul); }
+  .cons-total { background: #fff; border-radius: 14px; padding: 12px; text-align: center; border: 1px solid var(--borda); }
+  .cons-valor { background: #dcfce7; border-color: #bbf7d0; }
+  .cons-num { display: block; font-size: 26px; font-weight: 800; color: #0f172a; }
+  .cons-valor .cons-num { color: #15803d; }
+  .cons-limpar { padding: 0 14px 14px; background: #eef4ff; text-align: right; }
+  .cons-limpar button { margin-top: 0; }
+  @media (max-width: 700px) {
+    .cons-cab { display: none; }
+    .cons-linha { grid-template-columns: 1fr 1fr; }
+    .cons-nome { grid-column: 1 / -1; }
+    .cons-rodape { grid-template-columns: 1fr 1fr; }
+    .cons-entrada { grid-column: 1 / -1; }
+  }
 </style>
 </head>
 <body>
@@ -284,6 +318,7 @@
 </div>
 
 <div class="abas">
+  <button class="aba" id="aba-consulta" onclick="abrirConsultaPreco()"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg></span>Consulta de Preço</button>
   <button class="aba ativa" id="aba-produtos" onclick="trocarAba('produtos')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.6 3.3L12 10.8 5.4 7.5 12 4.2zM5 9.1l6 3v7.6l-6-3V9.1zm14 0v7.6l-6 3v-7.6l6-3z"/></svg></span>Produtos</button>
   <button class="aba" id="aba-carnes" onclick="trocarAba('carnes')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6c-3 1-4.5 4-3.5 7.5C4.5 17 7.5 19 11 19c3 0 5-1 7-3.5s2-6-.5-8.5C15.5 5 11 4.5 7 6z"/><circle cx="18.5" cy="18" r="2"/></svg></span>Carnes</button>
   <button class="aba" id="aba-aleatorios" onclick="trocarAba('aleatorios')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm3 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span>Aleatórios</button>
@@ -324,6 +359,24 @@
   </div>
   <button onclick="salvar()" style="margin-top:10px">Salvar produto</button>
   <div class="muted" id="msg"></div>
+</div>
+
+<!-- Consulta de Preço: passe os produtos com o leitor USB, um atrás do outro -->
+<div id="viewConsulta" class="consulta oculto">
+  <div class="cons-cab">
+    <span>Código</span><span>Produto</span><span>Preço unit.</span><span>Qtd.</span><span>Subtotal</span><span></span>
+  </div>
+  <div class="cons-corpo" id="consCorpo"></div>
+  <div class="cons-status muted" id="consStatus">Carregando produtos...</div>
+  <div class="cons-rodape">
+    <div class="cons-entrada">
+      <span class="ico cons-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg></span>
+      <input id="entradaConsulta" placeholder="Passe o código de barras (ou digite o código e Enter)" onkeydown="if(event.key==='Enter') lerConsulta()">
+    </div>
+    <div class="cons-total"><span class="rotulo">Qtd. de produtos</span><span class="cons-num" id="consQtd">0</span></div>
+    <div class="cons-total cons-valor"><span class="rotulo">Valor total</span><span class="cons-num" id="consTotal">R$ 0,00</span></div>
+  </div>
+  <div class="cons-limpar"><button class="cinza" onclick="limparConsulta()">Limpar lista</button></div>
 </div>
 
 <div id="grade" class="grade"></div>
@@ -474,6 +527,7 @@
 
   // ====== ABAS ======
   function trocarAba(a) {
+    fecharConsultaPreco();
     abaAtual = a;
     cardAberto = null;
     editandoCodigo = null;
@@ -1294,6 +1348,132 @@
       resultado.innerHTML = `<div class="aviso">Erro na importação: ${e.message}</div>`;
       btn.disabled = false;
     }
+  }
+
+  // ====== CONSULTA DE PREÇO (leitor USB, produto após produto) ======
+  let consultaLista = [];      // itens passados: { codigo, nome, aba, unit, unidade, qtd }
+  let consultaProdutos = null; // todos os produtos de todas as abas
+
+  async function carregarTodosProdutos(forcar) {
+    if (consultaProdutos && !forcar) return;
+    const listas = await Promise.all(Object.keys(ABAS).map(aba =>
+      fetch(API_URL + "?aba=" + aba)
+        .then(r => r.json())
+        .then(j => j.ok ? j.dados.map(p => ({ ...p, aba })) : [])
+        .catch(() => [])
+    ));
+    consultaProdutos = listas.flat();
+  }
+
+  function abrirConsultaPreco() {
+    document.querySelectorAll(".aba").forEach(b => b.classList.remove("ativa"));
+    document.getElementById("aba-consulta").classList.add("ativa");
+    document.getElementById("grade").classList.add("oculto");
+    document.querySelector(".card-busca").classList.add("oculto");
+    document.getElementById("areaLogin").classList.add("oculto");
+    document.getElementById("areaEditor").classList.add("oculto");
+    document.getElementById("viewConsulta").classList.remove("oculto");
+    const entrada = document.getElementById("entradaConsulta");
+    entrada.value = "";
+    entrada.focus();
+    renderConsulta();
+    document.getElementById("consStatus").textContent = "Carregando produtos...";
+    carregarTodosProdutos(false).then(() => {
+      document.getElementById("consStatus").textContent = "Pronto. Passe o leitor no código de barras do produto.";
+    });
+  }
+
+  function fecharConsultaPreco() {
+    const view = document.getElementById("viewConsulta");
+    if (!view || view.classList.contains("oculto")) return;
+    view.classList.add("oculto");
+    document.getElementById("grade").classList.remove("oculto");
+    document.querySelector(".card-busca").classList.remove("oculto");
+  }
+
+  function acharNaConsulta(cod) {
+    const c = cod.toLowerCase();
+    return (consultaProdutos || []).find(p => (p.codigoBarras || "") === cod || String(p.codigo).toLowerCase() === c);
+  }
+
+  async function lerConsulta() {
+    const entrada = document.getElementById("entradaConsulta");
+    const cod = entrada.value.trim();
+    entrada.value = "";
+    entrada.focus();
+    if (!cod) return;
+    const status = document.getElementById("consStatus");
+    status.textContent = "Procurando " + cod + "...";
+
+    let p = acharNaConsulta(cod);
+    if (!p) {
+      await carregarTodosProdutos(true);
+      p = acharNaConsulta(cod);
+    }
+    if (!p) {
+      status.textContent = "Produto não encontrado: " + cod;
+      return;
+    }
+
+    const carne = ABAS[p.aba].carne;
+    const idx = consultaLista.findIndex(x => x.codigo === p.codigo && x.aba === p.aba);
+    if (idx >= 0) {
+      consultaLista[idx].qtd++;
+    } else {
+      consultaLista.push({
+        codigo: p.codigo,
+        nome: p.nome,
+        aba: p.aba,
+        unit: carne ? p.precoKg : p.precoUn,
+        unidade: carne ? "kg" : "un",
+        qtd: 1
+      });
+    }
+    status.textContent = "Adicionado: " + p.nome;
+    renderConsulta();
+  }
+
+  function alterarQtdConsulta(idx, delta) {
+    if (!consultaLista[idx]) return;
+    consultaLista[idx].qtd = Math.max(1, consultaLista[idx].qtd + delta);
+    renderConsulta();
+  }
+
+  function removerConsulta(idx) {
+    consultaLista.splice(idx, 1);
+    renderConsulta();
+  }
+
+  function limparConsulta() {
+    if (consultaLista.length && !confirm("Limpar toda a lista?")) return;
+    consultaLista = [];
+    renderConsulta();
+    document.getElementById("consStatus").textContent = "Lista limpa.";
+  }
+
+  function renderConsulta() {
+    const corpo = document.getElementById("consCorpo");
+    if (!consultaLista.length) {
+      corpo.innerHTML = '<div class="vazio">Nenhum produto passado ainda.</div>';
+    } else {
+      corpo.innerHTML = consultaLista.map((it, i) => `
+        <div class="cons-linha">
+          <span class="cons-cod">${it.codigo}</span>
+          <span class="cons-nome">${it.nome}</span>
+          <span class="cons-unit">${fmt(it.unit)} <span class="muted">/ ${it.unidade}</span></span>
+          <span class="cons-qtd">
+            <button class="mini" onclick="alterarQtdConsulta(${i}, -1)">−</button>
+            <b>${it.qtd}</b>
+            <button class="mini" onclick="alterarQtdConsulta(${i}, 1)">+</button>
+          </span>
+          <span class="cons-sub">${fmt(it.unit * it.qtd)}</span>
+          <button class="lixeira" title="Remover" onclick="removerConsulta(${i})">✕</button>
+        </div>`).join("");
+    }
+    const qtdTotal = consultaLista.reduce((soma, it) => soma + it.qtd, 0);
+    const valorTotal = consultaLista.reduce((soma, it) => soma + it.unit * it.qtd, 0);
+    document.getElementById("consQtd").textContent = qtdTotal;
+    document.getElementById("consTotal").textContent = fmt(valorTotal);
   }
 
   // ====== BUSCA SEMPRE ATIVA ======
