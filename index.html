@@ -295,6 +295,14 @@
     .cons-rodape { grid-template-columns: 1fr 1fr; }
     .cons-entrada { grid-column: 1 / -1; }
   }
+  /* Consulta de Preço em tela própria, sem mostrar a lista de produtos */
+  .consulta-tela { position: fixed; inset: 0; z-index: 50; margin: 0; border-radius: 0; border: 0; box-shadow: none; background: var(--fundo); display: flex; flex-direction: column; overflow: hidden; }
+  .consulta-tela:not(.oculto) { display: flex; }
+  .cons-topo { display: flex; align-items: center; gap: 16px; padding: 14px 18px; background: linear-gradient(135deg, var(--azul-escuro), var(--azul)); color: #fff; }
+  .cons-topo h2 { margin: 0; font-size: 20px; font-weight: 800; }
+  .cons-topo button { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+  .consulta-tela .cons-corpo { flex: 1; min-height: 0; max-height: none; }
+  .consulta-tela .cons-limpar, .consulta-tela .cons-rodape, .consulta-tela .cons-status { flex: 0 0 auto; }
 </style>
 </head>
 <body>
@@ -362,7 +370,11 @@
 </div>
 
 <!-- Consulta de Preço: passe os produtos com o leitor USB, um atrás do outro -->
-<div id="viewConsulta" class="consulta oculto">
+<div id="viewConsulta" class="consulta consulta-tela oculto">
+  <div class="cons-topo">
+    <button class="cinza" onclick="fecharConsultaPreco()">← Voltar</button>
+    <h2>Consulta de Preço</h2>
+  </div>
   <div class="cons-cab">
     <span>Código</span><span>Produto</span><span>Preço unit.</span><span>Qtd.</span><span>Subtotal</span><span></span>
   </div>
