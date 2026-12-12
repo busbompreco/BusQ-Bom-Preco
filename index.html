@@ -255,6 +255,12 @@
   video { max-height: 50vh; width: 100%; object-fit: cover; }
   .modal-caixa { overflow-y: auto; }
   .secundario-escuro { background: #334155; color: #fff; width: 100%; }
+  /* Edição dentro do próprio produto */
+  .painel-edicao { background: #f8fafc; border: 1px solid var(--borda); border-radius: 14px; padding: 14px; margin: 0 22px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .painel-edicao input { padding: 10px; font-size: 15px; }
+  .acoes-edicao { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+  .acoes-edicao button { margin-top: 0; }
+  @media (max-width: 700px) { .painel-edicao { margin: 0 14px 14px; } }
 </style>
 </head>
 <body>
@@ -299,7 +305,7 @@
 
 <!-- Cadastro: só aparece para o editor -->
 <div class="painel oculto" id="areaEditor">
-  <strong>Cadastrar / atualizar em <span id="tituloEditor"></span></strong>
+  <strong>Cadastrar novo produto em <span id="tituloEditor"></span></strong>
   <div class="form-grid">
     <input id="codigo" placeholder="Código (ex: 1001)">
     <input id="nome" placeholder="Nome do produto">
@@ -393,6 +399,7 @@
   let cardAberto = null;
   const quantidades = {};
   let importacao = [];
+  let editandoInline = null;   // produto que está sendo editado dentro do próprio cartão
 
   // ====== CÁLCULOS ======
   const fmt = v => (v === null || v === undefined || isNaN(v))
@@ -470,6 +477,7 @@
     abaAtual = a;
     cardAberto = null;
     editandoCodigo = null;
+    editandoInline = null;
     carregado = false;
     erroCarga = "";
     produtos = [];
@@ -602,23 +610,9 @@
 
   function editar(i) {
     if (!logado) return;
-    const p = produtos[i];
-    editandoCodigo = p.codigo;
-    document.getElementById("codigo").value = p.codigo;
-    document.getElementById("nome").value = p.nome;
-    document.getElementById("codigoBarras").value = p.codigoBarras || "";
-    if (ABAS[abaAtual].carne) {
-      document.getElementById("precoKg").value = p.precoKg;
-      document.getElementById("pesoPacote").value = p.pesoPacote > 0 ? p.pesoPacote : "";
-      document.getElementById("precoPacote").value = p.precoPacote;
-    } else {
-      document.getElementById("precoUn").value = p.precoUn;
-      document.getElementById("qtdFardo").value = temFardo(p) ? p.qtdFardo : "";
-      document.getElementById("desconto").value = p.desconto || "";
-      document.getElementById("pesoUn").value = p.pesoUn > 0 ? p.pesoUn : "";
-    }
-    document.getElementById("msg").textContent = "Editando: " + p.nome + ". Altere e clique em Salvar.";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    editandoInline = produtos[i].codigo;
+    cardAberto = null;
+    render();
   }
 
   async function excluir(i) {
@@ -630,6 +624,96 @@
       carregar();
     } catch (e) {
       alert("Erro ao excluir: " + e.message);
+    }
+  }
+
+  // ====== EDIÇÃO DENTRO DO PRÓPRIO PRODUTO ======
+  function formularioEdicao(p, cfg) {
+    const c = JSON.stringify(p.codigo);
+    let campos;
+    if (cfg.carne) {
+      campos = `
+        <input id="ed-precoKg" type="number" step="0.01" placeholder="Preço do kg (R$)" value="${p.precoKg}">
+        <input id="ed-pesoPacote" type="number" step="0.001" placeholder="Peso do pacote (kg)" value="${p.pesoPacote > 0 ? p.pesoPacote : ""}">
+        <input id="ed-precoPacote" type="number" step="0.01" placeholder="Preço do pacote (R$)" value="${p.precoPacote}">`;
+    } else if (cfg.simples) {
+      campos = `<input id="ed-precoUn" type="number" step="0.01" placeholder="Preço (R$)" value="${p.precoUn}">`;
+    } else {
+      campos = `
+        <input id="ed-precoUn" type="number" step="0.01" placeholder="Preço unidade (R$)" value="${p.precoUn}">
+        <input id="ed-qtdFardo" type="number" step="1" placeholder="Unidades no fardo (opcional)" value="${temFardo(p) ? p.qtdFardo : ""}">
+        <input id="ed-desconto" type="number" step="0.01" placeholder="Desconto por unidade (R$) (opcional)" value="${p.desconto || ""}">
+        <input id="ed-pesoUn" type="number" step="0.001" placeholder="Peso da unidade (kg) (opcional)" value="${p.pesoUn > 0 ? p.pesoUn : ""}">`;
+    }
+    return `<div class="painel-edicao">
+        <input id="ed-codigo" placeholder="Código" value="${p.codigo}">
+        <input id="ed-nome" placeholder="Nome do produto" value="${String(p.nome).replace(/"/g, "&quot;")}">
+        <input id="ed-barras" inputmode="numeric" placeholder="Código de barras (opcional)" value="${p.codigoBarras || ""}">
+        ${campos}
+        <div class="acoes-edicao">
+          <button class="cinza" onclick="cancelarEdicao()">Cancelar</button>
+          <button onclick='salvarEdicao(${c})'>Salvar alterações</button>
+        </div>
+        <div class="muted" id="msg-ed"></div>
+      </div>`;
+  }
+
+  function cancelarEdicao() {
+    editandoInline = null;
+    render();
+  }
+
+  async function salvarEdicao(codigoOriginal) {
+    const cfg = ABAS[abaAtual];
+    const msg = document.getElementById("msg-ed");
+    const texto = id => document.getElementById(id).value.trim();
+    const numero = id => {
+      const t = texto(id);
+      return t === "" ? NaN : parseFloat(t.replace(",", "."));
+    };
+    const codigo = texto("ed-codigo");
+    const nome = texto("ed-nome");
+    const codigoBarras = texto("ed-barras");
+    if (!codigo) { msg.textContent = "Informe o código."; return; }
+    if (!nome) { msg.textContent = "Informe o nome do produto."; return; }
+
+    let dados;
+    if (cfg.carne) {
+      const precoKg = numero("ed-precoKg");
+      const pesoPacote = numero("ed-pesoPacote");
+      const precoPacote = numero("ed-precoPacote");
+      if (isNaN(precoKg)) { msg.textContent = "Informe o preço do kg."; return; }
+      if (isNaN(pesoPacote) || pesoPacote <= 0) { msg.textContent = "Informe o peso do pacote em kg."; return; }
+      if (isNaN(precoPacote)) { msg.textContent = "Informe o preço do pacote."; return; }
+      dados = { codigo, nome, codigoBarras, precoKg, pesoPacote, precoPacote };
+    } else if (cfg.simples) {
+      const precoUn = numero("ed-precoUn");
+      if (isNaN(precoUn)) { msg.textContent = "Informe o preço."; return; }
+      dados = { codigo, nome, codigoBarras, precoUn, qtdFardo: null, desconto: null, pesoUn: null };
+    } else {
+      const precoUn = numero("ed-precoUn");
+      const qtdFardo = numero("ed-qtdFardo");
+      const pesoUn = numero("ed-pesoUn");
+      let desconto = numero("ed-desconto");
+      if (isNaN(precoUn)) { msg.textContent = "Informe o preço da unidade."; return; }
+      if (!isNaN(qtdFardo) && qtdFardo <= 0) { msg.textContent = "Unidades no fardo deve ser maior que zero, ou deixe em branco."; return; }
+      if (!isNaN(pesoUn) && pesoUn <= 0) { msg.textContent = "Peso da unidade deve ser maior que zero, ou deixe em branco."; return; }
+      if (isNaN(desconto)) desconto = 0;
+      dados = {
+        codigo, nome, codigoBarras, precoUn,
+        qtdFardo: isNaN(qtdFardo) ? null : qtdFardo,
+        desconto,
+        pesoUn: isNaN(pesoUn) ? null : pesoUn
+      };
+    }
+
+    msg.textContent = "Salvando...";
+    try {
+      await chamarApi({ acao: "salvar", senha: senhaAtual, aba: abaAtual, dados, original: codigoOriginal });
+      editandoInline = null;
+      carregar();
+    } catch (e) {
+      msg.textContent = "Erro ao salvar: " + e.message;
     }
   }
 
@@ -671,6 +755,7 @@
         <input type="number" min="0" step="1" value="${qtd}" oninput='atualizarQuantidade(${JSON.stringify(p.codigo)}, this.value)'>
         <span>Total: <span class="total" id="total-calc">${fmt(qtd * p.precoUn)}</span></span>
       </div>` : "";
+    const edicao = (logado && editandoInline === p.codigo) ? formularioEdicao(p, cfg) : "";
     return `<div class="item">
         <div class="item-linha">
           <div class="col-info">
@@ -681,6 +766,7 @@
           <div class="col-acoes">${seta}${editBtns}</div>
         </div>
         ${painel}
+        ${edicao}
       </div>`;
   }
 
@@ -1234,7 +1320,7 @@
   atualizarTela();
   carregar();
   focarBusca();
-  setInterval(carregar, 60000);
+  setInterval(() => { if (!editandoInline) carregar(); }, 60000);
 </script>
 </body>
 </html>
