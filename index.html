@@ -303,12 +303,23 @@
   .cons-topo button { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
   .consulta-tela .cons-corpo { flex: 1; min-height: 0; max-height: none; }
   .consulta-tela .cons-limpar, .consulta-tela .cons-rodape, .consulta-tela .cons-status { flex: 0 0 auto; }
+  /* Navegação no cabeçalho */
+  .nav-principal { display: flex; gap: 6px; background: rgba(255,255,255,.14); padding: 5px; border-radius: 16px; }
+  .nav-btn { background: transparent; color: #fff; border-radius: 12px; padding: 10px 18px; font-size: 15px; font-weight: 700; box-shadow: none; margin-top: 0; }
+  .nav-btn:hover { background: rgba(255,255,255,.18); box-shadow: none; transform: none; }
+  .nav-btn.ativo { background: #fff; color: var(--azul-escuro); }
+  .nav-btn.ativo:hover { background: #fff; }
+  @media (max-width: 700px) { .nav-principal { width: 100%; justify-content: stretch; } .nav-btn { flex: 1; padding: 10px 8px; font-size: 14px; } }
 </style>
 </head>
 <body>
 
 <div class="topo">
   <h1>BusQ Bom Preço</h1>
+  <nav class="nav-principal">
+    <button id="nav-consulta" class="nav-btn" onclick="abrirConsultaPreco()">Consulta de Preço</button>
+    <button id="nav-produtos" class="nav-btn ativo" onclick="voltarProdutos()">Produtos</button>
+  </nav>
   <div class="botoes">
     <span id="selo" class="selo">Modo consulta</span>
     <button id="btnImagem" class="secundario oculto" onclick="abrirImportacaoImagem()">Produtos por Imagem</button>
@@ -326,7 +337,6 @@
 </div>
 
 <div class="abas">
-  <button class="aba" id="aba-consulta" onclick="abrirConsultaPreco()"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg></span>Consulta de Preço</button>
   <button class="aba ativa" id="aba-produtos" onclick="trocarAba('produtos')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.6 3.3L12 10.8 5.4 7.5 12 4.2zM5 9.1l6 3v7.6l-6-3V9.1zm14 0v7.6l-6 3v-7.6l6-3z"/></svg></span>Produtos</button>
   <button class="aba" id="aba-carnes" onclick="trocarAba('carnes')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6c-3 1-4.5 4-3.5 7.5C4.5 17 7.5 19 11 19c3 0 5-1 7-3.5s2-6-.5-8.5C15.5 5 11 4.5 7 6z"/><circle cx="18.5" cy="18" r="2"/></svg></span>Carnes</button>
   <button class="aba" id="aba-aleatorios" onclick="trocarAba('aleatorios')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm3 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span>Aleatórios</button>
@@ -1377,9 +1387,18 @@
     consultaProdutos = listas.flat();
   }
 
+  function setNav(qual) {
+    document.getElementById("nav-consulta").classList.toggle("ativo", qual === "consulta");
+    document.getElementById("nav-produtos").classList.toggle("ativo", qual === "produtos");
+  }
+
+  function voltarProdutos() {
+    fecharConsultaPreco();
+    setNav("produtos");
+  }
+
   function abrirConsultaPreco() {
-    document.querySelectorAll(".aba").forEach(b => b.classList.remove("ativa"));
-    document.getElementById("aba-consulta").classList.add("ativa");
+    setNav("consulta");
     document.getElementById("grade").classList.add("oculto");
     document.querySelector(".card-busca").classList.add("oculto");
     document.getElementById("areaLogin").classList.add("oculto");
@@ -1401,6 +1420,7 @@
     view.classList.add("oculto");
     document.getElementById("grade").classList.remove("oculto");
     document.querySelector(".card-busca").classList.remove("oculto");
+    setNav("produtos");
   }
 
   function acharNaConsulta(cod) {
