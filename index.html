@@ -759,6 +759,15 @@
     try { await video.play(); } catch (e) {}
     scannerAtivo = true;
 
+    // Foco para perto: usa o modo "macro" da câmera, se o celular tiver; senão, foco contínuo
+    try {
+      const faixa = stream.getVideoTracks()[0];
+      const caps = faixa && faixa.getCapabilities ? faixa.getCapabilities() : {};
+      const modos = caps.focusMode || [];
+      const modo = modos.includes("macro") ? "macro" : (modos.includes("continuous") ? "continuous" : null);
+      if (modo) await faixa.applyConstraints({ advanced: [{ focusMode: modo }] });
+    } catch (e) {}
+
     // O primeiro leitor que reconhecer o código encerra a leitura
     let encontrado = false;
     const aoLer = codigo => {
