@@ -310,6 +310,22 @@
   .nav-btn.ativo { background: #fff; color: var(--azul-escuro); }
   .nav-btn.ativo:hover { background: #fff; }
   @media (max-width: 700px) { .nav-principal { width: 100%; justify-content: stretch; } .nav-btn { flex: 1; padding: 10px 8px; font-size: 14px; } }
+  /* Dispositivos */
+  .disp-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .disp-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .disp-card { background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--sombra); }
+  .disp-num { font-size: 30px; font-weight: 800; color: #0f172a; }
+  .disp-lista { display: flex; flex-direction: column; gap: 10px; }
+  .disp-linha { background: #fff; border: 1px solid var(--borda); border-radius: 16px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; box-shadow: var(--sombra); }
+  .disp-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .disp-tipo { font-size: 12px; font-weight: 700; color: var(--azul); text-transform: uppercase; letter-spacing: .4px; }
+  .disp-desc { font-size: 16px; font-weight: 700; }
+  .disp-acoes { display: flex; gap: 6px; align-items: center; }
+  .disp-acoes button { margin-top: 0; padding: 8px 12px; font-size: 13px; }
+  .pilha { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+  .pilha-online { background: #dcfce7; color: #166534; }
+  .pilha-bloqueado { background: #fee2e2; color: #991b1b; }
+  @media (max-width: 700px) { .disp-linha { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -325,6 +341,7 @@
     <button id="btnImagem" class="secundario oculto" onclick="abrirImportacaoImagem()">Produtos por Imagem</button>
     <button id="btnImportar" class="secundario oculto" onclick="abrirImportacao()">Importar Planilha</button>
     <button class="secundario btn-icone" title="Ler código de barras" onclick="abrirScanner()"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zM7 4h1v16H7zM10 4h2v16h-2zM14 4h1v16h-1zM17 4h2v16h-2zM20 4h1v16h-1z"/></svg></span>Ler código de barras</button>
+    <button id="btnDispositivos" class="secundario oculto" onclick="abrirDispositivos()">Dispositivos</button>
     <button class="secundario" onclick="carregar()">Atualizar</button>
     <button id="btnEditor" class="secundario" onclick="alternarEditor()">Editor</button>
   </div>
@@ -339,9 +356,6 @@
 <div class="abas">
   <button class="aba ativa" id="aba-produtos" onclick="trocarAba('produtos')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2zm0 2.2 6.6 3.3L12 10.8 5.4 7.5 12 4.2zM5 9.1l6 3v7.6l-6-3V9.1zm14 0v7.6l-6 3v-7.6l6-3z"/></svg></span>Produtos</button>
   <button class="aba" id="aba-carnes" onclick="trocarAba('carnes')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6c-3 1-4.5 4-3.5 7.5C4.5 17 7.5 19 11 19c3 0 5-1 7-3.5s2-6-.5-8.5C15.5 5 11 4.5 7 6z"/><circle cx="18.5" cy="18" r="2"/></svg></span>Carnes</button>
-  <button class="aba" id="aba-aleatorios" onclick="trocarAba('aleatorios')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h14V5H5zm3 2.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-8 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span>Aleatórios</button>
-  <button class="aba" id="aba-bebidas" onclick="trocarAba('bebidas')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4v3l1 2v13a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7l1-2V2z"/></svg></span>Bebidas</button>
-  <button class="aba" id="aba-limpeza" onclick="trocarAba('limpeza')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h3v3l-2 2v11a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V10L6 8V5h3V2z"/></svg></span>Limpeza</button>
   <button class="aba" id="aba-padaria" onclick="trocarAba('padaria')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c0-3 2-5 5-5h6c3 0 5 2 5 5 0 1-1 2-2 2l1 3c0 1-1 2-2 2H7c-1 0-2-1-2-2l1-3c-1 0-2-1-2-2z"/></svg></span>Padaria</button>
   <button class="aba" id="aba-verduras" onclick="trocarAba('verduras')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C10 3 4 9 4 17v4h4c8 0 12-6 12-18zM4 21c2-6 6-10 11-12-4 3-7 6-9 12H4z"/></svg></span>Verduras</button>
 </div>
@@ -377,6 +391,28 @@
   </div>
   <button onclick="salvar()" style="margin-top:10px">Salvar produto</button>
   <div class="muted" id="msg"></div>
+</div>
+
+<!-- Gerenciamento de dispositivos (somente editor) -->
+<div id="viewDispositivos" class="consulta consulta-tela oculto">
+  <div class="cons-topo">
+    <button class="cinza" onclick="fecharDispositivos()">← Voltar</button>
+    <h2>Dispositivos</h2>
+    <button class="secundario" onclick="carregarDispositivos()">Atualizar</button>
+  </div>
+  <div class="disp-corpo">
+    <div class="disp-resumo" id="dispResumo"></div>
+    <div class="disp-lista" id="dispLista"></div>
+    <div class="muted" id="dispStatus"></div>
+  </div>
+</div>
+
+<!-- Aviso quando o dispositivo foi desconectado pelo administrador -->
+<div id="telaBloqueio" class="modal oculto">
+  <div class="modal-caixa">
+    <strong style="font-size:18px">Acesso desativado</strong>
+    <div class="muted">Este dispositivo foi desconectado pelo administrador. Fale com o responsável para liberar o acesso.</div>
+  </div>
 </div>
 
 <!-- Consulta de Preço: passe os produtos com o leitor USB, um atrás do outro -->
@@ -456,9 +492,6 @@
   const ABAS = {
     produtos:   { titulo: "Produtos",   completo: true,  carne: false, simples: false },
     carnes:     { titulo: "Carnes",     completo: false, carne: true,  simples: false },
-    aleatorios: { titulo: "Aleatórios", completo: true,  carne: false, simples: false },
-    bebidas:    { titulo: "Bebidas",    completo: true,  carne: false, simples: false },
-    limpeza:    { titulo: "Limpeza",    completo: true,  carne: false, simples: false },
     padaria:    { titulo: "Padaria",    completo: false, carne: false, simples: true  },
     verduras:   { titulo: "Verduras",   completo: false, carne: false, simples: true  }
   };
@@ -509,6 +542,7 @@
 
   // Mostra os dados salvos neste computador primeiro e depois busca a versão mais nova
   async function carregar() {
+    if (dispositivoBloqueado) return;
     const alvo = abaAtual;
     const cache = localStorage.getItem(chaveCache(alvo));
     if (cache) {
@@ -609,6 +643,7 @@
     document.getElementById("areaEditor").classList.toggle("oculto", !logado);
     document.getElementById("btnImportar").classList.toggle("oculto", !logado);
     document.getElementById("btnImagem").classList.toggle("oculto", !logado);
+    document.getElementById("btnDispositivos").classList.toggle("oculto", !logado);
     document.getElementById("tituloEditor").textContent = cfg.titulo;
     document.getElementById("campos-produto").style.display = cfg.carne ? "none" : "contents";
     document.getElementById("campos-carne").style.display = cfg.carne ? "contents" : "none";
@@ -1093,7 +1128,7 @@
       if (regra.re.test(n)) {
         // Verduras só quando vendidas por quilo, ou com nome bem específico
         if (regra.aba === "verduras" && unidade !== "KG" && !/ABACAXI|ALFACE|BROCOLIS|ACEROLA|COCO VERDE/.test(n)) continue;
-        return regra.aba;
+        return (regra.aba === "limpeza" || regra.aba === "bebidas") ? "produtos" : regra.aba;
       }
     }
     return "produtos";
@@ -1372,6 +1407,137 @@
     }
   }
 
+  // ====== DISPOSITIVOS ======
+  let dispositivoBloqueado = false;
+  let dispositivosCache = [];
+
+  function meuDispositivo() {
+    let id = localStorage.getItem("busq_device_id");
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ("d" + Date.now() + Math.random().toString(36).slice(2));
+      localStorage.setItem("busq_device_id", id);
+    }
+    const ua = navigator.userAgent || "";
+    const movel = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+    let navegador = "Navegador";
+    if (/Edg\//.test(ua)) navegador = "Edge";
+    else if (/Chrome\//.test(ua)) navegador = "Chrome";
+    else if (/Safari\//.test(ua)) navegador = "Safari";
+    else if (/Firefox\//.test(ua)) navegador = "Firefox";
+    let sistema = "";
+    if (/Android/.test(ua)) sistema = "Android";
+    else if (/iPhone|iPad/.test(ua)) sistema = "iOS";
+    else if (/Windows/.test(ua)) sistema = "Windows";
+    else if (/Mac/.test(ua)) sistema = "Mac";
+    else if (/Linux/.test(ua)) sistema = "Linux";
+    return { id, tipo: movel ? "celular" : "computador", descricao: (sistema ? sistema + " · " : "") + navegador };
+  }
+
+  // Avisa o servidor que este aparelho está usando o programa e recebe se ele está liberado
+  async function registrarMeuDispositivo() {
+    try {
+      const r = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ acao: "registrarDispositivo", dispositivo: meuDispositivo() })
+      });
+      const j = await r.json();
+      dispositivoBloqueado = j.status === "bloqueado";
+    } catch (e) {
+      return;
+    }
+    document.getElementById("telaBloqueio").classList.toggle("oculto", !dispositivoBloqueado);
+  }
+
+  function abrirDispositivos() {
+    if (!logado) return;
+    document.getElementById("viewDispositivos").classList.remove("oculto");
+    document.getElementById("grade").classList.add("oculto");
+    document.querySelector(".card-busca").classList.add("oculto");
+    carregarDispositivos();
+  }
+
+  function fecharDispositivos() {
+    document.getElementById("viewDispositivos").classList.add("oculto");
+    document.getElementById("grade").classList.remove("oculto");
+    document.querySelector(".card-busca").classList.remove("oculto");
+  }
+
+  async function carregarDispositivos() {
+    const status = document.getElementById("dispStatus");
+    status.textContent = "Carregando dispositivos...";
+    try {
+      const j = await chamarApi({ acao: "listarDispositivos", senha: senhaAtual });
+      dispositivosCache = j.dados;
+      status.textContent = "";
+      renderDispositivos();
+    } catch (e) {
+      status.textContent = "Erro ao carregar: " + e.message;
+    }
+  }
+
+  function renderDispositivos() {
+    const meuId = localStorage.getItem("busq_device_id");
+    const computadores = dispositivosCache.filter(d => d.tipo !== "celular");
+    const celulares = dispositivosCache.filter(d => d.tipo === "celular");
+    const conectados = lista => lista.filter(d => d.online && d.status !== "bloqueado").length;
+    const bloqueados = dispositivosCache.filter(d => d.status === "bloqueado").length;
+
+    document.getElementById("dispResumo").innerHTML = `
+      <div class="disp-card"><span class="rotulo">Computadores</span><span class="disp-num">${computadores.length}</span><span class="muted">${conectados(computadores)} conectado(s) agora</span></div>
+      <div class="disp-card"><span class="rotulo">Celulares</span><span class="disp-num">${celulares.length}</span><span class="muted">${conectados(celulares)} conectado(s) agora</span></div>
+      <div class="disp-card"><span class="rotulo">Desconectados</span><span class="disp-num">${bloqueados}</span><span class="muted">sem acesso ao programa</span></div>`;
+
+    const lista = document.getElementById("dispLista");
+    if (!dispositivosCache.length) {
+      lista.innerHTML = '<div class="vazio">Nenhum dispositivo registrado ainda.</div>';
+      return;
+    }
+    lista.innerHTML = dispositivosCache
+      .slice()
+      .sort((a, b) => (b.ultimoAcesso || 0) - (a.ultimoAcesso || 0))
+      .map(d => {
+        const bloqueado = d.status === "bloqueado";
+        const pilha = bloqueado ? '<span class="pilha pilha-bloqueado">Desconectado</span>'
+          : (d.online ? '<span class="pilha pilha-online">Conectado</span>' : '<span class="pilha">Offline</span>');
+        const ultimo = d.ultimoAcesso ? new Date(d.ultimoAcesso).toLocaleString("pt-BR") : "—";
+        const ehEste = d.id === meuId;
+        const acoes = ehEste ? '<span class="muted">este aparelho</span>' : `
+          ${bloqueado
+            ? `<button onclick='mudarStatusDispositivo(${JSON.stringify(d.id)}, "ativo")'>Conectar</button>`
+            : `<button class="cinza" onclick='mudarStatusDispositivo(${JSON.stringify(d.id)}, "bloqueado")'>Desconectar</button>`}
+          <button class="excluir" onclick='excluirDispositivo(${JSON.stringify(d.id)})'>Excluir</button>`;
+        return `<div class="disp-linha">
+            <div class="disp-info">
+              <span class="disp-tipo">${d.tipo === "celular" ? "Celular" : "Computador"}</span>
+              <span class="disp-desc">${d.descricao || "Dispositivo"}</span>
+              <span class="muted">Último acesso: ${ultimo} · ${d.id.slice(0, 8)}</span>
+            </div>
+            ${pilha}
+            <div class="disp-acoes">${acoes}</div>
+          </div>`;
+      }).join("");
+  }
+
+  async function mudarStatusDispositivo(id, status) {
+    try {
+      await chamarApi({ acao: "alterarStatusDispositivo", senha: senhaAtual, id, status });
+      carregarDispositivos();
+    } catch (e) {
+      alert("Erro: " + e.message);
+    }
+  }
+
+  async function excluirDispositivo(id) {
+    if (!confirm("Excluir este dispositivo da lista?")) return;
+    try {
+      await chamarApi({ acao: "excluirDispositivo", senha: senhaAtual, id });
+      carregarDispositivos();
+    } catch (e) {
+      alert("Erro: " + e.message);
+    }
+  }
+
   // ====== CONSULTA DE PREÇO (leitor USB, produto após produto) ======
   let consultaLista = [];      // itens passados: { codigo, nome, aba, unit, unidade, qtd }
   let consultaProdutos = null; // todos os produtos de todas as abas
@@ -1532,7 +1698,8 @@
   atualizarTela();
   carregar();
   focarBusca();
-  setInterval(() => { if (!editandoInline) carregar(); }, 60000);
+  registrarMeuDispositivo();
+  setInterval(() => { registrarMeuDispositivo(); if (!editandoInline) carregar(); }, 60000);
 </script>
 </body>
 </html>
